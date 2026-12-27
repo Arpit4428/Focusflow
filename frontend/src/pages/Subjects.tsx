@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Modal } from '../components/common/Modal';
+import { CalibratedLoader } from '../components/common/CalibratedLoader';
 import { subjectService } from '../services/subjectService';
 import type { Subject, SubjectRequest } from '../types/subject';
 import type { ApiError } from '../types/auth';
@@ -14,15 +15,15 @@ import {
 } from 'lucide-react';
 
 const PRESET_COLORS = [
-  { label: 'Sage',        value: '#A8C5A3' },
-  { label: 'Forest',      value: '#6B8F71' },
-  { label: 'Teal',        value: '#7BB5B8' },
-  { label: 'Sky',         value: '#8ABBE8' },
-  { label: 'Lavender',    value: '#A89EC4' },
-  { label: 'Dusty Rose',  value: '#D4857B' },
-  { label: 'Warm Sand',   value: '#C9A97B' },
-  { label: 'Mustard',     value: '#C9A94A' },
-  { label: 'Slate',       value: '#8FA3B1' },
+  { label: 'Terracotta', value: '#C25934' },
+  { label: 'Ochre',       value: '#B8833D' },
+  { label: 'Olive',       value: '#566347' },
+  { label: 'Slate Blue',  value: '#5D7A8C' },
+  { label: 'Plum Clay',   value: '#8C626E' },
+  { label: 'Sienna',      value: '#A84A29' },
+  { label: 'Sandstone',   value: '#B89B72' },
+  { label: 'Espresso',    value: '#52443A' },
+  { label: 'Sage Mist',   value: '#7D9280' },
 ];
 
 export const Subjects: React.FC = () => {
@@ -133,7 +134,7 @@ export const Subjects: React.FC = () => {
   };
 
   return (
-    <div className="page-enter" style={{ maxWidth: '1100px', margin: '0 auto' }}>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* ── Page Header ── */}
       <div style={{
         display: 'flex',
@@ -141,62 +142,55 @@ export const Subjects: React.FC = () => {
         alignItems: 'flex-start',
         flexWrap: 'wrap',
         gap: '20px',
-        marginBottom: '36px',
+        paddingBottom: '20px',
+        borderBottom: '1px solid var(--design-border)',
       }}>
         <div>
-          <div className="section-label" style={{ marginBottom: '10px' }}>Academic Curriculum</div>
-          <h1 className="title-hero">Academic Subjects</h1>
-          <p style={{ color: 'var(--text-2)', fontSize: '14px', marginTop: '8px', lineHeight: 1.5 }}>
+          <div className="text-meta" style={{ marginBottom: '6px' }}>02 / Academic Curriculum</div>
+          <h1 className="title-hero" style={{ margin: 0 }}>Academic Subjects</h1>
+          <p style={{ color: 'var(--design-ink-muted)', fontSize: '14px', marginTop: '8px', lineHeight: 1.55 }}>
             Organize coursework, assign color identities, and structure focus analytics by subject.
           </p>
         </div>
-        <button onClick={openCreateModal} className="btn btn-primary" style={{ padding: '10px 22px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <button onClick={openCreateModal} className="btn btn-primary" style={{ padding: '11px 22px' }}>
           <Plus size={15} />
           <span>New Subject</span>
         </button>
       </div>
 
       {error && (
-        <div className="alert-banner alert-danger" style={{ marginBottom: '24px' }}>
+        <div className="alert-banner alert-danger">
           <AlertCircle size={16} />
           <span>{error}</span>
-          <button onClick={fetchSubjects} style={{ marginLeft: 'auto', textDecoration: 'underline', background: 'none', color: 'inherit', fontWeight: 600 }}>Retry</button>
+          <button onClick={fetchSubjects} style={{ marginLeft: 'auto', textDecoration: 'underline', background: 'none', color: 'inherit', fontWeight: 500 }}>Retry</button>
         </div>
       )}
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-2)' }}>
-          <div style={{
-            width: '32px', height: '32px',
-            border: '2.5px solid var(--border)',
-            borderTopColor: 'var(--accent)',
-            borderRadius: '50%',
-            animation: 'spin 0.8s linear infinite',
-            margin: '0 auto 14px',
-          }} />
-          <p style={{ fontSize: '13px' }}>Loading your academic subjects...</p>
-        </div>
+        <CalibratedLoader compact message="Loading your academic subjects..." />
       ) : subjects.length === 0 ? (
-        <div style={{
-          textAlign: 'center',
-          padding: '64px 24px',
-          backgroundColor: 'var(--surface)',
-          borderRadius: 'var(--radius-xl)',
-          border: '1px dashed var(--border-strong)',
-        }}>
+        <div
+          className="hairline-panel"
+          style={{
+            textAlign: 'center',
+            padding: '64px 24px',
+            borderStyle: 'dashed',
+          }}
+        >
           <div style={{
             width: '52px', height: '52px',
-            borderRadius: '50%',
-            backgroundColor: 'var(--sage)',
+            borderRadius: 'var(--design-control-radius)',
+            backgroundColor: 'var(--design-surface-alt)',
+            border: '1px solid var(--design-border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             margin: '0 auto 16px',
           }}>
-            <BookOpen size={22} color="var(--accent)" />
+            <BookOpen size={22} color="var(--design-accent)" />
           </div>
-          <h3 style={{ fontSize: '17px', fontWeight: 600, color: 'var(--text-1)', marginBottom: '8px' }}>
+          <h3 className="title-section" style={{ fontSize: '26px', marginBottom: '8px' }}>
             No Subjects Yet
           </h3>
-          <p style={{ color: 'var(--text-2)', fontSize: '13.5px', maxWidth: '400px', margin: '0 auto 24px', lineHeight: 1.55 }}>
+          <p style={{ color: 'var(--design-ink-muted)', fontSize: '13.5px', maxWidth: '400px', margin: '0 auto 24px', lineHeight: 1.55 }}>
             Create your university courses or study subjects to associate with tasks and focus sessions.
           </p>
           <button onClick={openCreateModal} className="btn btn-primary" style={{ display: 'inline-flex' }}>
@@ -208,57 +202,40 @@ export const Subjects: React.FC = () => {
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-          gap: '16px',
+          gap: '18px',
         }}>
           {subjects.map((sub) => (
             <div
               key={sub.id}
+              className="hairline-panel"
               style={{
-                backgroundColor: 'var(--surface)',
-                borderRadius: 'var(--radius-lg)',
-                border: '1px solid var(--border)',
-                padding: '22px 22px 18px',
-                boxShadow: 'var(--shadow-sm)',
+                padding: '24px',
                 display: 'flex',
                 flexDirection: 'column',
                 position: 'relative',
                 overflow: 'hidden',
-                transition: 'box-shadow 0.2s ease, transform 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.boxShadow = 'var(--shadow-md)';
-                e.currentTarget.style.transform = 'translateY(-1px)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
-                e.currentTarget.style.transform = 'translateY(0)';
               }}
             >
-              {/* Top Accent Strip */}
+              {/* Top Accent Hairline Strip */}
               <div style={{
-                position: 'absolute', top: 0, left: 0, right: 0,
+                position: 'absolute', top: 0, left: '24px', right: '24px',
                 height: '3px',
-                backgroundColor: sub.color || 'var(--sage-dark)',
+                borderRadius: '0 0 999px 999px',
+                backgroundColor: sub.color || 'var(--design-accent)',
               }} />
 
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', marginTop: '6px' }}>
                   <div style={{
-                    width: '32px', height: '32px',
-                    borderRadius: 'var(--radius-md)',
-                    backgroundColor: sub.color || 'var(--sage)',
+                    width: '34px', height: '34px',
+                    borderRadius: 'var(--design-control-radius)',
+                    backgroundColor: sub.color || 'var(--design-accent)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     flexShrink: 0,
-                    opacity: 0.8,
                   }}>
-                    <BookOpen size={14} color="rgba(0,0,0,0.5)" />
+                    <BookOpen size={14} color="var(--design-accent-ink)" />
                   </div>
-                  <h3 style={{
-                    fontSize: '16px', fontWeight: 700,
-                    color: 'var(--text-1)',
-                    letterSpacing: '-0.02em',
-                    margin: 0,
-                  }}>
+                  <h3 className="title-section" style={{ fontSize: '24px', margin: 0 }}>
                     {sub.name}
                   </h3>
                 </div>
@@ -353,7 +330,7 @@ export const Subjects: React.FC = () => {
       {/* ── Create / Edit Modal ── */}
       <Modal isOpen={isModalOpen} onClose={closeModal} maxWidth="520px">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '19px', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+          <h2 className="title-section" style={{ fontSize: '28px', margin: 0 }}>
             {editingSubject ? 'Edit Subject' : 'New Academic Subject'}
           </h2>
           <button
@@ -411,7 +388,7 @@ export const Subjects: React.FC = () => {
                     }}
                     title={c.label}
                   >
-                    {isSelected && <Check size={14} color="#fff" />}
+                    {isSelected && <Check size={14} color="var(--design-accent-ink)" />}
                   </button>
                 );
               })}

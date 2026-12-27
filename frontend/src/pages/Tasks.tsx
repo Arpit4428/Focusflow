@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal } from '../components/common/Modal';
+import { CalibratedLoader } from '../components/common/CalibratedLoader';
 import { taskService } from '../services/taskService';
 import { subjectService } from '../services/subjectService';
 import type { Task, Priority, TaskStatus } from '../types/task';
@@ -185,63 +186,62 @@ export const Tasks: React.FC = () => {
   const STATUS_FILTERS = ['ALL', 'PENDING', 'COMPLETED'] as const;
 
   return (
-    <div className="page-enter" style={{ maxWidth: '1100px', margin: '0 auto' }}>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
       {/* ── Page Header ── */}
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-        marginBottom: '36px', flexWrap: 'wrap', gap: '20px',
+        flexWrap: 'wrap', gap: '20px',
+        paddingBottom: '20px',
+        borderBottom: '1px solid var(--design-border)',
       }}>
         <div>
-          <div className="section-label" style={{ marginBottom: '10px' }}>Task Organization Studio</div>
-          <h1 className="title-hero">Tasks &amp; Assignments</h1>
-          <p style={{ color: 'var(--text-2)', fontSize: '14px', marginTop: '8px', lineHeight: 1.5 }}>
+          <div className="text-meta" style={{ marginBottom: '6px' }}>01 / Task Organization Studio</div>
+          <h1 className="title-hero" style={{ margin: 0 }}>Tasks &amp; Assignments</h1>
+          <p style={{ color: 'var(--design-ink-muted)', fontSize: '14px', marginTop: '8px', lineHeight: 1.55 }}>
             Track academic milestones, set deadlines, and focus on pending course goals.
           </p>
         </div>
-        <button onClick={openCreateModal} className="btn btn-primary" style={{ padding: '10px 22px' }}>
+        <button onClick={openCreateModal} className="btn btn-primary" style={{ padding: '11px 22px' }}>
           <Plus size={15} />
           <span>New Task</span>
         </button>
       </div>
 
       {/* ── Filter Bar ── */}
-      <div style={{
-        display: 'flex', flexWrap: 'wrap', gap: '12px',
-        alignItems: 'center',
-        padding: '14px 18px',
-        backgroundColor: 'var(--surface)',
-        borderRadius: 'var(--radius-lg)',
-        border: '1px solid var(--border)',
-        boxShadow: 'var(--shadow-sm)',
-        marginBottom: '24px',
-      }}>
+      <div
+        className="hairline-panel"
+        style={{
+          display: 'flex', flexWrap: 'wrap', gap: '12px',
+          alignItems: 'center',
+          padding: '14px 18px',
+        }}
+      >
         {/* Search */}
         <div style={{ position: 'relative', minWidth: '220px', flex: '1' }}>
-          <Search size={14} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }} />
+          <Search size={14} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--design-ink-muted)' }} />
           <input
             type="text"
             className="form-input"
             placeholder="Search by title or subject..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ paddingLeft: '36px', height: '38px', fontSize: '13px', borderRadius: 'var(--radius-md)' }}
+            style={{ paddingLeft: '40px', height: '40px', fontSize: '13.5px' }}
           />
         </div>
 
         {/* Status Pills */}
-        <div style={{ display: 'flex', gap: '4px', backgroundColor: 'var(--bg-subtle)', padding: '3px', borderRadius: 'var(--radius-md)' }}>
+        <div style={{ display: 'flex', gap: '4px', backgroundColor: 'var(--design-surface-alt)', padding: '4px', borderRadius: 'var(--design-control-radius)', border: '1px solid var(--design-border)' }}>
           {STATUS_FILTERS.map((s) => (
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
               style={{
-                padding: '5px 13px', fontSize: '12px', fontWeight: 600,
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: statusFilter === s ? 'var(--surface)' : 'transparent',
-                color: statusFilter === s ? 'var(--text-1)' : 'var(--text-3)',
-                boxShadow: statusFilter === s ? 'var(--shadow-sm)' : 'none',
-                transition: 'var(--transition)',
+                padding: '6px 14px', fontSize: '12.5px', fontWeight: 500,
+                borderRadius: 'var(--design-control-radius)',
+                backgroundColor: statusFilter === s ? 'var(--design-accent)' : 'transparent',
+                color: statusFilter === s ? 'var(--design-accent-ink)' : 'var(--design-ink-muted)',
+                whiteSpace: 'nowrap',
               }}
             >
               {s === 'ALL' ? 'All' : s === 'PENDING' ? 'Pending' : 'Completed'}
@@ -254,7 +254,7 @@ export const Tasks: React.FC = () => {
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value as 'ALL' | Priority)}
           className="form-input"
-          style={{ height: '38px', padding: '4px 12px', fontSize: '12px', width: 'auto', borderRadius: 'var(--radius-md)' }}
+          style={{ height: '40px', padding: '4px 16px', fontSize: '13px', width: 'auto' }}
         >
           <option value="ALL">All Priorities</option>
           <option value="HIGH">High</option>
@@ -267,41 +267,33 @@ export const Tasks: React.FC = () => {
         <div className="alert-banner alert-danger">
           <AlertCircle size={16} />
           <span>{error}</span>
-          <button onClick={fetchTasks} style={{ marginLeft: 'auto', textDecoration: 'underline', background: 'none', color: 'inherit', fontWeight: 600 }}>Retry</button>
+          <button onClick={fetchTasks} style={{ marginLeft: 'auto', textDecoration: 'underline', background: 'none', color: 'inherit', fontWeight: 500 }}>Retry</button>
         </div>
       )}
 
       {loading && (
-        <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--text-2)' }}>
-          <div style={{
-            width: '32px', height: '32px',
-            border: '2.5px solid var(--border)',
-            borderTopColor: 'var(--accent)',
-            borderRadius: '50%',
-            animation: 'spin 0.8s linear infinite',
-            margin: '0 auto 14px',
-          }} />
-          <p style={{ fontSize: '13px' }}>Loading your study tasks...</p>
-        </div>
+        <CalibratedLoader compact message="Loading your study tasks..." />
       )}
 
       {!loading && filteredTasks.length === 0 && (
-        <div style={{
-          textAlign: 'center', padding: '64px 24px',
-          backgroundColor: 'var(--surface)',
-          border: '1px dashed var(--border-strong)',
-          borderRadius: 'var(--radius-xl)',
-        }}>
+        <div
+          className="hairline-panel"
+          style={{
+            textAlign: 'center', padding: '64px 24px',
+            borderStyle: 'dashed',
+          }}
+        >
           <div style={{
-            width: '52px', height: '52px', borderRadius: '50%',
-            backgroundColor: 'var(--sage)',
+            width: '52px', height: '52px', borderRadius: 'var(--design-control-radius)',
+            backgroundColor: 'var(--design-surface-alt)',
+            border: '1px solid var(--design-border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             margin: '0 auto 16px',
           }}>
-            <BookOpen size={22} color="var(--accent)" />
+            <BookOpen size={22} color="var(--design-accent)" />
           </div>
-          <h3 style={{ fontSize: '17px', fontWeight: 600, marginBottom: '6px', color: 'var(--text-1)' }}>No tasks found</h3>
-          <p style={{ color: 'var(--text-2)', fontSize: '13px', maxWidth: '380px', margin: '0 auto 20px', lineHeight: 1.5 }}>
+          <h3 className="title-section" style={{ fontSize: '26px', marginBottom: '6px' }}>No tasks found</h3>
+          <p style={{ color: 'var(--design-ink-muted)', fontSize: '13.5px', maxWidth: '380px', margin: '0 auto 20px', lineHeight: 1.55 }}>
             {searchQuery || statusFilter !== 'ALL' || priorityFilter !== 'ALL'
               ? 'No tasks match your active filters. Try resetting the filters.'
               : 'You have no study tasks logged yet. Create your first task to plan your academic focus!'}
@@ -314,13 +306,13 @@ export const Tasks: React.FC = () => {
       )}
 
       {!loading && filteredTasks.length > 0 && (
-        <div style={{
-          backgroundColor: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-xl)',
-          boxShadow: 'var(--shadow-md)',
-          overflow: 'hidden',
-        }}>
+        <div
+          className="hairline-panel"
+          style={{
+            padding: 0,
+            overflow: 'hidden',
+          }}
+        >
           {filteredTasks.map((task, index) => {
             const isCompleted = task.status === 'COMPLETED';
             const isLast = index === filteredTasks.length - 1;
@@ -328,53 +320,53 @@ export const Tasks: React.FC = () => {
               <div
                 key={task.id}
                 style={{
-                  padding: '18px 22px',
+                  padding: '18px 24px',
                   display: 'flex',
                   alignItems: 'flex-start',
                   justifyContent: 'space-between',
                   gap: '14px',
-                  borderBottom: isLast ? 'none' : '1px solid var(--border)',
-                  backgroundColor: isCompleted ? 'var(--bg-subtle)' : 'var(--surface)',
-                  transition: 'background-color 0.15s ease',
+                  borderBottom: isLast ? 'none' : '1px solid var(--design-border)',
+                  backgroundColor: isCompleted ? 'var(--design-canvas)' : 'var(--design-card-bg)',
+                  transition: 'background-color var(--design-duration) var(--design-ease)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', flex: 1, minWidth: 0 }}>
                   <button
                     onClick={() => handleToggleComplete(task.id)}
-                    style={{ background: 'none', color: isCompleted ? 'var(--accent)' : 'var(--text-3)', padding: '2px', cursor: 'pointer', marginTop: '2px', flexShrink: 0 }}
+                    style={{ background: 'none', color: isCompleted ? 'var(--design-accent)' : 'var(--design-ink-muted)', padding: '2px', cursor: 'pointer', marginTop: '2px', flexShrink: 0 }}
                     title={isCompleted ? 'Mark Pending' : 'Mark Completed'}
                     aria-label={isCompleted ? 'Mark Pending' : 'Mark Completed'}
                   >
-                    {isCompleted ? <CheckCircle2 size={20} color="var(--accent)" /> : <Circle size={20} />}
+                    {isCompleted ? <CheckCircle2 size={20} color="var(--design-accent)" /> : <Circle size={20} />}
                   </button>
 
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
                       <h3 style={{
-                        fontSize: '14.5px', fontWeight: 600,
-                        color: isCompleted ? 'var(--text-3)' : 'var(--text-1)',
+                        fontSize: '15px', fontWeight: 500,
+                        color: isCompleted ? 'var(--design-ink-muted)' : 'var(--design-ink)',
                         textDecoration: isCompleted ? 'line-through' : 'none',
                         lineHeight: 1.3,
                       }}>
                         {task.title}
                       </h3>
-                      <span className="badge badge-subject" style={{ fontSize: '10px' }}>{task.subject}</span>
+                      <span className="badge badge-subject" style={{ fontSize: '10.5px' }}>{task.subject}</span>
                       <span className={`badge badge-priority-${task.priority}`} style={{ fontSize: '10px' }}>{task.priority}</span>
                     </div>
 
                     {task.description && (
-                      <p style={{ fontSize: '12.5px', color: 'var(--text-2)', marginBottom: '6px', lineHeight: 1.5 }}>
+                      <p style={{ fontSize: '13px', color: 'var(--design-ink-muted)', marginBottom: '6px', lineHeight: 1.5 }}>
                         {task.description}
                       </p>
                     )}
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '11px', color: 'var(--text-3)' }}>
+                    <div className="font-mono" style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '11px', color: 'var(--design-ink-muted)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <Calendar size={11} />
                         <span>Due {formatDate(task.dueDate)}</span>
                       </div>
                       {isCompleted && (
-                        <span style={{ color: 'var(--accent)', fontWeight: 600 }}>· Completed</span>
+                        <span style={{ color: 'var(--design-accent)', fontWeight: 500 }}>· Completed</span>
                       )}
                     </div>
                   </div>
@@ -384,18 +376,18 @@ export const Tasks: React.FC = () => {
                   <button
                     onClick={() => openEditModal(task)}
                     title="Edit Task" aria-label="Edit Task"
-                    style={{ background: 'none', color: 'var(--text-3)', padding: '7px', borderRadius: 'var(--radius-sm)', transition: 'var(--transition)' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-1)'; e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                    style={{ background: 'none', color: 'var(--design-ink-muted)', padding: '7px', borderRadius: 'var(--design-control-radius)' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--design-ink)'; e.currentTarget.style.backgroundColor = 'var(--design-surface-alt)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--design-ink-muted)'; e.currentTarget.style.backgroundColor = 'transparent'; }}
                   >
                     <Edit2 size={14} />
                   </button>
                   <button
                     onClick={() => setDeleteConfirmId(task.id)}
                     title="Delete Task" aria-label="Delete Task"
-                    style={{ background: 'none', color: 'var(--text-3)', padding: '7px', borderRadius: 'var(--radius-sm)', transition: 'var(--transition)' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--coral)'; e.currentTarget.style.backgroundColor = 'var(--coral-light)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-3)'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                    style={{ background: 'none', color: 'var(--design-ink-muted)', padding: '7px', borderRadius: 'var(--design-control-radius)' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--design-accent)'; e.currentTarget.style.backgroundColor = 'var(--design-coral-subtle)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--design-ink-muted)'; e.currentTarget.style.backgroundColor = 'transparent'; }}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -413,7 +405,7 @@ export const Tasks: React.FC = () => {
         maxWidth="520px"
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '19px', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+          <h2 className="title-section" style={{ fontSize: '28px', margin: 0 }}>
             {editingTask ? 'Edit Task' : 'Create New Task'}
           </h2>
           <button

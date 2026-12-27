@@ -10,7 +10,7 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = 'veyro_theme';
+const STORAGE_KEY = 'veyro_theme_v2';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
@@ -29,7 +29,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // Fallback
     }
-    return 'dark'; // Match visual reference dark default aesthetic
+    return 'light'; // Warm Bone & Terracotta default visual identity
   });
 
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);

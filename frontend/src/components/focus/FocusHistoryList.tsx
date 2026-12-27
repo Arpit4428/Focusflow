@@ -56,18 +56,20 @@ export const FocusHistoryList: React.FC<FocusHistoryListProps> = ({
 
   if (sessions.length === 0) {
     return (
-      <div style={{
-        textAlign: 'center',
-        padding: '48px 24px',
-        backgroundColor: 'var(--surface)',
-        borderRadius: 'var(--radius-xl)',
-        border: '1px dashed var(--border-strong)',
-      }}>
+      <div
+        className="hairline-panel"
+        style={{
+          textAlign: 'center',
+          padding: '48px 24px',
+          borderStyle: 'dashed',
+        }}
+      >
         <div style={{
-          width: '44px', height: '44px',
-          borderRadius: '50%',
-          backgroundColor: 'var(--bg-subtle)',
-          color: 'var(--text-muted)',
+          width: '46px', height: '46px',
+          borderRadius: 'var(--design-control-radius)',
+          backgroundColor: 'var(--design-surface-alt)',
+          border: '1px solid var(--design-border)',
+          color: 'var(--design-ink)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           margin: '0 auto 14px',
         }}>
@@ -81,13 +83,13 @@ export const FocusHistoryList: React.FC<FocusHistoryListProps> = ({
   }
 
   return (
-    <div style={{
-      backgroundColor: 'var(--surface)',
-      border: '1px solid var(--border)',
-      borderRadius: 'var(--radius-xl)',
-      boxShadow: 'var(--shadow-sm)',
-      overflow: 'hidden',
-    }}>
+    <div
+      className="hairline-panel"
+      style={{
+        padding: 0,
+        overflow: 'hidden',
+      }}
+    >
       {sessions.map((session, index) => {
         const isLast = index === sessions.length - 1;
 
@@ -95,26 +97,27 @@ export const FocusHistoryList: React.FC<FocusHistoryListProps> = ({
           <div
             key={session.id}
             style={{
-              padding: '16px 20px',
+              padding: '16px 22px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '12px',
               flexWrap: 'wrap',
-              borderBottom: isLast ? 'none' : '1px solid var(--border)',
-              transition: 'background-color 0.15s ease',
+              borderBottom: isLast ? 'none' : '1px solid var(--design-border)',
+              transition: 'background-color var(--design-duration) var(--design-ease)',
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--design-surface-alt)'; }}
             onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
           >
             {/* Subject and Duration */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{
-                width: '36px', height: '36px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'var(--bg-subtle)',
+                width: '38px', height: '38px',
+                borderRadius: 'var(--design-control-radius)',
+                backgroundColor: 'var(--design-surface-alt)',
+                border: '1px solid var(--design-border)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--text-primary)',
+                color: 'var(--design-ink)',
                 flexShrink: 0,
               }}>
                 <BookOpen size={16} />

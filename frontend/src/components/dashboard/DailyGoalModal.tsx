@@ -102,15 +102,16 @@ export const DailyGoalModal: React.FC<DailyGoalModalProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '22px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{
-            width: '34px', height: '34px',
-            borderRadius: 'var(--radius-md)',
-            backgroundColor: 'var(--bg-subtle)',
+            width: '36px', height: '36px',
+            borderRadius: 'var(--design-control-radius)',
+            backgroundColor: 'var(--design-surface-alt)',
+            border: '1px solid var(--design-border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--text-primary)',
+            color: 'var(--design-accent)',
           }}>
             <Clock size={16} />
           </div>
-          <h3 style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: 0 }}>
+          <h3 className="title-section" style={{ fontSize: '26px', margin: 0 }}>
             Daily Focus Goal
           </h3>
         </div>
@@ -144,16 +145,17 @@ export const DailyGoalModal: React.FC<DailyGoalModalProps> = ({
                     onClick={() => handleSelectPreset(p.minutes)}
                     disabled={loading}
                     style={{
-                      padding: '8px 10px',
+                      padding: '8px 12px',
                       fontSize: '13px',
-                      fontFamily: 'var(--font-digits)',
+                      fontFamily: 'var(--design-font-mono)',
                       fontVariantNumeric: 'tabular-nums',
-                      fontWeight: isSelected ? 700 : 500,
-                      borderRadius: 'var(--radius-md)',
-                      backgroundColor: isSelected ? 'var(--text-1)' : 'var(--bg-subtle)',
-                      color: isSelected ? '#fff' : 'var(--text-1)',
-                      border: isSelected ? 'none' : '1px solid var(--border)',
+                      fontWeight: 500,
+                      borderRadius: 'var(--design-control-radius)',
+                      backgroundColor: isSelected ? 'var(--design-accent)' : 'var(--design-surface-alt)',
+                      color: isSelected ? 'var(--design-accent-ink)' : 'var(--design-ink)',
+                      border: `1px solid ${isSelected ? 'var(--design-accent)' : 'var(--design-border)'}`,
                       cursor: 'pointer',
+                      whiteSpace: 'nowrap',
                       transition: 'var(--transition)',
                     }}
                   >

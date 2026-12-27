@@ -318,7 +318,7 @@ export const FocusTimerProvider: React.FC<{ children: ReactNode }> = ({ children
   useEffect(() => {
     if (pipWindow && !pipWindow.closed) {
       const syncTheme = () => {
-        const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+        const theme = document.documentElement.getAttribute('data-theme') || 'light';
         pipWindow.document.documentElement.setAttribute('data-theme', theme);
       };
       syncTheme();

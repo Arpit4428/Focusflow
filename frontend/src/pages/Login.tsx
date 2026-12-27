@@ -1,8 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import type { ApiError } from '../types/auth';
-import { LogIn, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import {
+  AcousticLens,
+  HarmonicWaveform,
+  INSTRUMENT_FIELDS,
+  VeyroBrandMark,
+} from '../components/common/AcousticLens';
+import {
+  AlertCircle,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Moon,
+  Sun,
+} from 'lucide-react';
 
 export const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -10,12 +26,29 @@ export const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldIndex, setFieldIndex] = useState(0);
 
+  const emailInputRef = useRef<HTMLInputElement>(null);
   const { login } = useAuth();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/dashboard';
+  const from =
+    (location.state as { from?: { pathname: string } })?.from?.pathname ||
+    '/dashboard';
+
+  const activeField = INSTRUMENT_FIELDS[fieldIndex];
+
+  const handleCycleField = (dir: -1 | 1) => {
+    setFieldIndex((prev) => (prev + dir + INSTRUMENT_FIELDS.length) % INSTRUMENT_FIELDS.length);
+  };
+
+  React.useEffect(() => {
+    if (window.innerWidth >= 1024) {
+      emailInputRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,114 +72,255 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      backgroundColor: 'var(--bg)',
-      display: 'flex',
-      alignItems: 'stretch',
-    }}>
-      {/* ── Left Brand Panel ── */}
-      <div style={{
-        flex: '1 1 45%',
-        backgroundColor: 'var(--sage)',
-        padding: 'clamp(40px, 6vw, 80px)',
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: 'var(--design-canvas)',
+        color: 'var(--design-ink)',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
         position: 'relative',
-        overflow: 'hidden',
-        minHeight: '100vh',
-      }}>
-        {/* Brand mark */}
+      }}
+    >
+      {/* Discreet Corner Brand + Theme Control (No full top navbar) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '22px clamp(20px, 4vw, 52px) 0',
+        }}
+      >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{
-            width: '36px', height: '36px',
-            borderRadius: 'var(--radius-md)',
-            backgroundColor: 'var(--accent)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <span style={{ color: '#fff', fontWeight: 800, fontSize: '16px' }}>V</span>
-          </div>
-          <span style={{ fontWeight: 700, fontSize: '18px', letterSpacing: '-0.02em', color: 'var(--text-1)' }}>Veyro</span>
+          <VeyroBrandMark size={22} />
+          <span
+            style={{
+              fontFamily: 'var(--design-font-display)',
+              fontSize: '25px',
+              lineHeight: 1,
+              letterSpacing: 'var(--design-display-tracking)',
+              color: 'var(--design-ink)',
+            }}
+          >
+            Veyro
+          </span>
         </div>
 
-        {/* Hero text */}
-        <div style={{ maxWidth: '420px' }}>
-          <div style={{
-            fontSize: '11px', fontWeight: 700,
-            letterSpacing: '0.1em', textTransform: 'uppercase',
-            color: 'var(--accent)', marginBottom: '20px',
-          }}>
-            Academic Focus Studio
-          </div>
-          <h1 style={{
-            fontSize: 'clamp(32px, 4.5vw, 52px)',
-            fontWeight: 700,
-            letterSpacing: '-0.04em',
-            lineHeight: 1.1,
-            color: 'var(--text-1)',
-            marginBottom: '20px',
-          }}>
-            Quiet focus for academic clarity.
-          </h1>
-          <p style={{
-            fontSize: '16px',
-            color: 'var(--text-2)',
-            lineHeight: 1.65,
-            maxWidth: '360px',
-          }}>
-            Track study hours, reflect on progress, and build deep focus habits — all in one clean workspace.
-          </p>
-        </div>
-
-        {/* Decorative background shape */}
-        <div style={{
-          position: 'absolute',
-          bottom: '-60px', right: '-60px',
-          width: '320px', height: '320px',
-          borderRadius: '50%',
-          backgroundColor: 'rgba(74,94,69,0.07)',
-          pointerEvents: 'none',
-        }} />
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="btn btn-outline"
+          style={{ padding: '8px', width: '36px', height: '36px' }}
+          aria-label={resolvedTheme === 'dark' ? 'Switch to Bone light theme' : 'Switch to Clay dark theme'}
+          title={resolvedTheme === 'dark' ? 'Bone Light' : 'Obsidian Clay'}
+        >
+          {resolvedTheme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+        </button>
       </div>
 
-      {/* ── Right Form Panel ── */}
-      <div style={{
-        flex: '1 1 55%',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 'clamp(32px, 5vw, 80px)',
-        backgroundColor: 'var(--surface)',
-        minHeight: '100vh',
-      }}>
-        <div style={{ width: '100%', maxWidth: '400px' }}>
-          <div style={{ marginBottom: '36px' }}>
-            <h2 style={{
-              fontSize: '28px', fontWeight: 700,
-              letterSpacing: '-0.03em',
-              color: 'var(--text-1)',
-              marginBottom: '8px',
-            }}>
+      {/* ── Main Two-Column Composition: Calibrated Lens + Sign-In Card ── */}
+      <main
+        className="login-main-grid"
+        style={{
+          flex: 1,
+          width: '100%',
+          padding: 'clamp(20px, 3vw, 40px) clamp(20px, 4vw, 52px) clamp(28px, 4vw, 48px)',
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.24fr) minmax(320px, 440px)',
+          gap: 'clamp(28px, 4vw, 56px)',
+          alignItems: 'center',
+        }}
+      >
+        {/* ── Left Instrument Dial + Adjacent Field/Frequency Bar ── */}
+        <section
+          aria-label="Veyro acoustic focus preview"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '22px',
+          }}
+        >
+          {/* Calibrated Dial with Airy Inner-Fit Display Typography */}
+          <AcousticLens
+            size="clamp(290px, 38vw, 440px)"
+            focusIntensity={activeField.focusDefault}
+            fieldIndex={fieldIndex}
+            showDegreeLabels
+          >
+            <h1
+              style={{
+                margin: 0,
+                padding: '0 14px',
+                color: 'var(--design-ink)',
+                textAlign: 'center',
+                lineHeight: 1.06,
+                fontSize: 'calc(clamp(20px, 2.35vw, 33px) * var(--design-display-scale))',
+                letterSpacing: 'var(--design-display-tracking)',
+                fontSynthesisWeight: 'none',
+              }}
+            >
+              <span style={{ display: 'block' }}>
+                <span style={{ fontFamily: 'var(--design-font-display)', fontWeight: 400 }}>
+                  Clarity
+                </span>{' '}
+                <span style={{ fontFamily: 'var(--design-font-sans)', fontWeight: 400, letterSpacing: '-0.025em' }}>
+                  shaped
+                </span>
+              </span>
+              <span style={{ display: 'block', marginTop: '3px' }}>
+                <span style={{ fontFamily: 'var(--design-font-sans)', fontWeight: 400, letterSpacing: '-0.025em' }}>
+                  by
+                </span>{' '}
+                <em style={{ fontFamily: 'var(--design-font-italic)', fontStyle: 'italic', fontWeight: 400 }}>
+                  focus &amp; rhythm.
+                </em>
+              </span>
+            </h1>
+          </AcousticLens>
+
+          {/* Compact Field & Frequency Instrument Strip Right Next to Dial */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '14px',
+              flexWrap: 'wrap',
+              padding: '8px 16px',
+              borderRadius: 'var(--design-control-radius)',
+              border: '1px solid var(--design-border)',
+              backgroundColor: 'var(--design-card-bg)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => handleCycleField(1)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontFamily: 'var(--design-font-mono)',
+                fontSize: '11.5px',
+                color: 'var(--design-ink)',
+                whiteSpace: 'nowrap',
+              }}
+              title="Click to cycle focus field"
+            >
+              <span
+                style={{
+                  width: '7px',
+                  height: '7px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--design-accent)',
+                }}
+              />
+              <span>{activeField.name}</span>
+              <span style={{ color: 'var(--design-ink-muted)' }}>·</span>
+              <span style={{ color: 'var(--design-ink-muted)' }}>{activeField.frequencyLabel}</span>
+            </button>
+
+            <div style={{ width: '88px', flexShrink: 0 }}>
+              <HarmonicWaveform
+                width={88}
+                height={24}
+                cycles={activeField.waveCycles}
+                amplitude={activeField.focusDefault / 100}
+              />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span
+                className="font-mono"
+                style={{
+                  fontSize: '11px',
+                  color: 'var(--design-ink-muted)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                0{fieldIndex + 1} / 0{INSTRUMENT_FIELDS.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCycleField(-1)}
+                className="btn btn-outline"
+                aria-label="Previous field"
+                style={{ width: '28px', height: '28px', padding: 0 }}
+              >
+                <ChevronLeft size={13} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCycleField(1)}
+                className="btn btn-outline"
+                aria-label="Next field"
+                style={{ width: '28px', height: '28px', padding: 0 }}
+              >
+                <ChevronRight size={13} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Right Hairline Sign-In Card ── */}
+        <section
+          aria-label="Account sign in"
+          className="hairline-panel"
+          style={{
+            padding: 'clamp(28px, 3.5vw, 40px)',
+            width: '100%',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '20px',
+            }}
+          >
+            <span className="text-meta">01 / STUDIO ACCESS</span>
+            <span style={{ color: 'var(--design-ink)' }}>
+              <VeyroBrandMark size={17} />
+            </span>
+          </div>
+
+          <div style={{ marginBottom: '28px' }}>
+            <h2
+              className="title-section"
+              style={{
+                fontSize: 'calc(36px * var(--design-display-scale))',
+                marginBottom: '8px',
+              }}
+            >
               Sign in to Veyro
             </h2>
-            <p style={{ fontSize: '14px', color: 'var(--text-2)', lineHeight: 1.5 }}>
+            <p
+              style={{
+                fontSize: '14px',
+                color: 'var(--design-ink-muted)',
+                lineHeight: 1.5,
+              }}
+            >
               Enter your credentials to resume your workspace.
             </p>
           </div>
 
           {error && (
-            <div className="alert-banner alert-danger">
+            <div className="alert-banner alert-danger" role="alert">
               <AlertCircle size={16} style={{ flexShrink: 0 }} />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label" htmlFor="email">Email address</label>
+              <label className="form-label" htmlFor="email">
+                Email address
+              </label>
               <input
+                ref={emailInputRef}
                 id="email"
                 type="email"
                 className="form-input"
@@ -154,12 +328,13 @@ export const Login: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                autoFocus
               />
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label" htmlFor="password">Password</label>
+              <label className="form-label" htmlFor="password">
+                Password
+              </label>
               <div style={{ position: 'relative' }}>
                 <input
                   id="password"
@@ -169,15 +344,21 @@ export const Login: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  style={{ paddingRight: '44px' }}
+                  style={{ paddingRight: '46px' }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
                   style={{
-                    position: 'absolute', right: '12px', top: '50%',
+                    position: 'absolute',
+                    right: '14px',
+                    top: '50%',
                     transform: 'translateY(-50%)',
-                    background: 'none', color: 'var(--text-3)', padding: '4px',
+                    background: 'none',
+                    color: 'var(--design-ink-muted)',
+                    padding: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
                   }}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
@@ -190,46 +371,68 @@ export const Login: React.FC = () => {
               type="submit"
               className="btn btn-primary"
               disabled={isSubmitting}
-              style={{ width: '100%', padding: '13px', fontSize: '14.5px', marginTop: '4px' }}
+              style={{ width: '100%', padding: '13px 22px', fontSize: '14.5px', marginTop: '6px' }}
             >
               {isSubmitting ? (
                 <>
-                  <div style={{
-                    width: '15px', height: '15px',
-                    border: '2px solid rgba(255,255,255,0.3)',
-                    borderTopColor: '#fff',
-                    borderRadius: '50%',
-                    animation: 'spin 0.8s linear infinite',
-                  }} />
+                  <div
+                    style={{
+                      width: '15px',
+                      height: '15px',
+                      border: '2px solid rgba(255,255,255,0.35)',
+                      borderTopColor: 'var(--design-accent-ink)',
+                      borderRadius: '50%',
+                      animation: 'spin 0.8s linear infinite',
+                    }}
+                  />
                   <span>Signing in...</span>
                 </>
               ) : (
                 <>
                   <span>Sign In</span>
-                  <LogIn size={15} />
+                  <ArrowRight size={15} />
                 </>
               )}
             </button>
           </form>
 
-          <div style={{
-            marginTop: '28px',
-            paddingTop: '22px',
-            borderTop: '1px solid var(--border)',
-            fontSize: '13px',
-            color: 'var(--text-2)',
-            textAlign: 'center',
-          }}>
-            Don't have an account?{' '}
+          <div
+            style={{
+              marginTop: '28px',
+              paddingTop: '20px',
+              borderTop: '1px solid var(--design-border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '8px',
+              fontSize: '13.5px',
+              color: 'var(--design-ink-muted)',
+            }}
+          >
+            <span>New to Veyro?</span>
             <Link
               to="/register"
-              style={{ fontWeight: 700, color: 'var(--accent)', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+              style={{
+                fontWeight: 500,
+                color: 'var(--design-accent)',
+                textDecoration: 'underline',
+                textUnderlineOffset: '3px',
+              }}
             >
               Create account
             </Link>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
+
+      <style>{`
+        @media (max-width: 1024px) {
+          .login-main-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 };

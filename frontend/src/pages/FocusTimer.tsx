@@ -4,6 +4,12 @@ import { useFocusTimer } from '../hooks/useFocusTimer';
 import { subjectService } from '../services/subjectService';
 import { sessionService } from '../services/sessionService';
 import { FocusHistoryList } from '../components/focus/FocusHistoryList';
+import { CalibratedLoader } from '../components/common/CalibratedLoader';
+import {
+  AcousticLens,
+  HarmonicWaveform,
+  INSTRUMENT_FIELDS,
+} from '../components/common/AcousticLens';
 import type { Subject } from '../types/subject';
 import type { FocusSession } from '../types/session';
 import type { ApiError } from '../types/auth';
@@ -12,66 +18,73 @@ import {
   Pause,
   Square,
   RotateCcw,
-  AlertCircle,
   Clock,
+  AlertCircle,
   BookOpen,
   ExternalLink,
   Info,
 } from 'lucide-react';
 
 export const FocusTimer: React.FC = () => {
+  const navigate = useNavigate();
+
   const {
     status,
+    elapsedSeconds,
     formattedTime,
     selectedSubjectId,
     selectedSubjectName,
     selectedSubjectColor,
+    setSelectedSubject,
     start,
     pause,
     resume,
     stopAndSave,
     reset,
-    setSelectedSubject,
     isPipSupported,
     isPipActive,
     openPip,
     closePip,
   } = useFocusTimer();
 
-  const navigate = useNavigate();
-
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [loadingSubjects, setLoadingSubjects] = useState(true);
   const [todaySessions, setTodaySessions] = useState<FocusSession[]>([]);
+  const [loadingSessions, setLoadingSessions] = useState(true);
   const [todaySeconds, setTodaySeconds] = useState(0);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const [loadingSubjects, setLoadingSubjects] = useState(true);
-  const [loadingSessions, setLoadingSessions] = useState(true);
+
+  // Interactive Optics calibration state (pure visual preview accompanying live timer)
+  const [fieldIndex, setFieldIndex] = useState(0);
+  const [focusCalibration, setFocusCalibration] = useState(65);
+
+  const activeField = INSTRUMENT_FIELDS[fieldIndex];
 
   const fetchSubjects = useCallback(async () => {
     setLoadingSubjects(true);
     try {
       const data = await subjectService.getSubjects();
       setSubjects(data);
+      if (data.length > 0 && !selectedSubjectId && status === 'IDLE') {
+        setSelectedSubject(data[0].id, data[0].name, data[0].color || '');
+      }
     } catch {
-      // silent
+      // ignore error
     } finally {
       setLoadingSubjects(false);
     }
-  }, []);
+  }, [selectedSubjectId, status, setSelectedSubject]);
 
   const fetchTodaySessions = useCallback(async () => {
     setLoadingSessions(true);
     try {
-      const allSessions = await sessionService.getSessions();
+      const all = await sessionService.getSessions();
       const todayStr = new Date().toISOString().slice(0, 10);
-      const sessions = allSessions.filter((s: FocusSession) =>
-        new Date(s.startedAt).toISOString().slice(0, 10) === todayStr
-      );
-      setTodaySessions(sessions);
-      const totalSec = sessions.reduce((acc: number, s: FocusSession) => acc + s.duration, 0);
-      setTodaySeconds(totalSec);
+      const todayList = all.filter((s) => s.startedAt.slice(0, 10) === todayStr);
+      setTodaySessions(todayList);
+      setTodaySeconds(todayList.reduce((acc, s) => acc + s.duration, 0));
     } catch {
-      // silent
+      // ignore
     } finally {
       setLoadingSessions(false);
     }
@@ -82,10 +95,8 @@ export const FocusTimer: React.FC = () => {
     fetchTodaySessions();
   }, [fetchSubjects, fetchTodaySessions]);
 
-  // Notify on session completion
   useEffect(() => {
     if (status === 'COMPLETED') {
-      setFeedback({ type: 'success', message: 'Focus session completed! Great work.' });
       fetchTodaySessions();
     }
   }, [status, fetchTodaySessions]);
@@ -147,223 +158,368 @@ export const FocusTimer: React.FC = () => {
   const isCompleted = status === 'COMPLETED';
   const isActive = isRunning || isPaused;
 
+  // Progress arc gently cycles every 60 seconds while elapsed stopwatch ticks
+  const minuteCycleRatio = isRunning || isPaused ? (elapsedSeconds % 60) / 60 : undefined;
+
   return (
-    <div className="page-enter" style={{ maxWidth: '900px', margin: '0 auto' }}>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+      {/* ── Top Lab Header matching Reference Board 03 (Optics Lab) ── */}
+      <header
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '16px',
+          paddingBottom: '20px',
+          borderBottom: '1px solid var(--design-border)',
+        }}
+      >
+        <div>
+          <div className="text-meta" style={{ marginBottom: '4px' }}>03 / Deep Work Studio</div>
+          <h1
+            className="title-hero"
+            style={{
+              margin: 0,
+              fontSize: 'calc(clamp(32px, 4.4vw, 50px) * var(--design-display-scale))',
+            }}
+          >
+            Focus lab
+          </h1>
+        </div>
 
-      {/* ── Page Header ── */}
-      <div style={{ marginBottom: '36px' }}>
-        <div className="text-meta" style={{ marginBottom: '8px', color: 'var(--text-muted)' }}>Deep Work Studio</div>
-        <h1 className="title-hero">Focus Timer</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '8px', lineHeight: 1.5 }}>
-          Start a timed study session and track your focused productivity.
-        </p>
-      </div>
+        {/* Segmented Field Preset Selector */}
+        <div
+          role="tablist"
+          aria-label="Optical studio modes"
+          style={{
+            display: 'inline-flex',
+            flexWrap: 'wrap',
+            gap: '4px',
+            padding: '4px',
+            borderRadius: 'var(--design-control-radius)',
+            backgroundColor: 'var(--design-surface-alt)',
+            border: '1px solid var(--design-border)',
+          }}
+        >
+          {INSTRUMENT_FIELDS.map((field, idx) => {
+            const selected = idx === fieldIndex;
+            return (
+              <button
+                key={field.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => {
+                  setFieldIndex(idx);
+                  setFocusCalibration(field.focusDefault);
+                }}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: 'var(--design-control-radius)',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  backgroundColor: selected ? 'var(--design-accent)' : 'transparent',
+                  color: selected ? 'var(--design-accent-ink)' : 'var(--design-ink-muted)',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                {field.name}
+              </button>
+            );
+          })}
+        </div>
+      </header>
 
-      {/* ── Feedback Banner ── */}
       {feedback && (
-        <div className={`alert-banner alert-${feedback.type === 'success' ? 'success' : 'danger'}`} style={{ marginBottom: '24px' }}>
+        <div className={`alert-banner alert-${feedback.type === 'success' ? 'success' : 'danger'}`} style={{ margin: 0 }}>
           <AlertCircle size={15} />
           <span>{feedback.message}</span>
           <button onClick={() => setFeedback(null)} style={{ marginLeft: 'auto', background: 'none', color: 'inherit', opacity: 0.7 }}>×</button>
         </div>
       )}
 
-      {/* ── Main Timer Block ── */}
-      <div style={{
-        backgroundColor: 'var(--surface)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-xl)',
-        overflow: 'hidden',
-        boxShadow: 'var(--shadow-lg)',
-        marginBottom: '20px',
-      }}>
-        {/* Top status bar & progress track */}
-        <div style={{
-          backgroundColor: 'var(--bg-subtle)',
-          borderBottom: '1px solid var(--border)',
-          transition: 'background-color 0.3s ease',
-        }}>
-          <div style={{
-            padding: '12px 28px',
+      {/* ── Asymmetric Lab Split: Wide Lens Canvas + Right Telemetry Panel ── */}
+      <section
+        className="focus-lab-grid"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.32fr) minmax(300px, 1fr)',
+          gap: '24px',
+          alignItems: 'stretch',
+        }}
+      >
+        {/* Left Wide Lens Stopwatch Card */}
+        <div
+          className="hairline-panel"
+          style={{
+            padding: '28px',
             display: 'flex',
-            alignItems: 'center',
+            flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '12px',
-          }}>
+            gap: '20px',
+            minHeight: '460px',
+          }}
+        >
+          {/* Status Strip */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              paddingBottom: '16px',
+              borderBottom: '1px solid var(--design-border)',
+            }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {isRunning && (
-                <span style={{
+              <span
+                style={{
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  backgroundColor: 'var(--accent-olive)',
-                  boxShadow: '0 0 0 2px var(--accent-olive-light)',
-                  animation: 'pulseDot 1.4s ease-in-out infinite',
-                }} />
-              )}
-              {isPaused && (
-                <span style={{
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--accent-amber)',
-                }} />
-              )}
-              {isIdle && (
-                <span style={{
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--text-dim)',
-                }} />
-              )}
-              {isCompleted && (
-                <span style={{
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  backgroundColor: '#86EFAC',
-                }} />
-              )}
-              <span style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                letterSpacing: '0.07em',
-                textTransform: 'uppercase',
-                color: isRunning ? 'var(--text-primary)' : isPaused ? 'var(--accent-amber)' : isCompleted ? '#86EFAC' : 'var(--text-muted)',
-              }}>
-                {isRunning ? 'Session Running' : isPaused ? 'Session Paused' : isCompleted ? 'Session Completed' : 'Ready to Focus'}
+                  backgroundColor: isRunning
+                    ? 'var(--design-accent)'
+                    : isPaused
+                      ? 'var(--design-amber)'
+                      : isCompleted
+                        ? 'var(--design-olive)'
+                        : 'var(--text-dim)',
+                  animation: isRunning ? 'pulseDot 1.5s ease-in-out infinite' : 'none',
+                }}
+              />
+              <span
+                className="font-mono"
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 500,
+                  letterSpacing: '0.07em',
+                  textTransform: 'uppercase',
+                  color: isRunning ? 'var(--design-accent)' : 'var(--design-ink-muted)',
+                }}
+              >
+                {isRunning
+                  ? 'Session Running'
+                  : isPaused
+                    ? 'Session Paused'
+                    : isCompleted
+                      ? 'Session Completed'
+                      : 'Ready to Focus'}
               </span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               {selectedSubjectName && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                  <span style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    backgroundColor: selectedSubjectColor || 'var(--accent-olive)',
-                  }} />
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                    {selectedSubjectName}
-                  </span>
-                </div>
+                <span className="badge badge-subject">
+                  <span
+                    style={{
+                      width: '7px',
+                      height: '7px',
+                      borderRadius: '50%',
+                      backgroundColor: selectedSubjectColor || 'var(--design-accent)',
+                    }}
+                  />
+                  <span>{selectedSubjectName}</span>
+                </span>
               )}
 
-              {/* Header pop-out quick button when active */}
               {isPipSupported && isActive && (
                 <button
                   type="button"
                   onClick={isPipActive ? closePip : openPip}
                   className="btn btn-outline"
-                  style={{
-                    padding: '3px 10px',
-                    fontSize: '11px',
-                    height: '26px',
-                    borderRadius: 'var(--radius-btn)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                  }}
-                  title={isPipActive ? 'Close floating window' : 'Pop out floating mini window'}
+                  style={{ padding: '4px 12px', fontSize: '11px', height: '28px' }}
                 >
                   <ExternalLink size={12} />
-                  <span>{isPipActive ? 'Floating Active' : 'Pop Out'}</span>
+                  <span>{isPipActive ? 'Floating' : 'Pop Out'}</span>
                 </button>
               )}
             </div>
           </div>
+
+          {/* Centered Calibrated Focus Dial + Elapsed Stopwatch */}
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px 0' }}>
+            <AcousticLens
+              size="clamp(270px, 32vw, 370px)"
+              focusIntensity={focusCalibration}
+              fieldIndex={fieldIndex}
+              showDegreeLabels
+              progressRatio={minuteCycleRatio}
+            >
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '10.5px',
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: 'var(--design-ink-muted)',
+                  marginBottom: '6px',
+                }}
+              >
+                {isRunning ? 'ELAPSED FLOW' : isPaused ? 'PAUSED' : 'STOPWATCH'}
+              </div>
+
+              <div
+                className="font-digits"
+                style={{
+                  fontSize: 'clamp(34px, 4.4vw, 54px)',
+                  fontWeight: 600,
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1,
+                  color: isPaused ? 'var(--design-accent)' : 'var(--design-ink)',
+                }}
+              >
+                {formattedTime}
+              </div>
+            </AcousticLens>
+          </div>
         </div>
 
-        <div style={{ padding: '48px 36px 44px' }}>
-          {/* ── Giant Timer Display ── */}
-          <div style={{
-            textAlign: 'center',
-            fontFamily: 'var(--font-digits)',
-            fontVariantNumeric: 'tabular-nums',
-            fontFeatureSettings: '"tnum" 1',
-            fontSize: 'clamp(64px, 14vw, 108px)',
-            fontWeight: 600,
-            letterSpacing: '-0.02em',
-            color: isRunning ? 'var(--text-primary)' : isPaused ? 'var(--accent-amber)' : isCompleted ? '#86EFAC' : 'var(--text-primary)',
-            lineHeight: 1,
-            marginBottom: '36px',
-            transition: 'color 0.3s ease',
-          }}>
-            {formattedTime}
-          </div>
-
-          {/* ── Subject Selector (only visible when idle) ── */}
-          {isIdle && (
-            <div style={{ marginBottom: '36px' }}>
-              <label className="form-label" style={{ textAlign: 'center', display: 'block', marginBottom: '14px' }}>
-                Select Subject to Focus On
-              </label>
-              {loadingSubjects ? (
-                <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>Loading subjects...</p>
-              ) : subjects.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '20px', border: '1px dashed var(--border-strong)', borderRadius: 'var(--radius-lg)' }}>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '12px' }}>No subjects yet.</p>
-                  <button onClick={() => navigate('/subjects')} className="btn btn-outline" style={{ fontSize: '12px', padding: '7px 16px' }}>
-                    <BookOpen size={13} />
-                    <span>Create a Subject</span>
-                  </button>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
-                  {subjects.map((sub) => {
-                    const isSelected = selectedSubjectId === sub.id;
-                    return (
-                      <button
-                        key={sub.id}
-                        type="button"
-                        onClick={() => setSelectedSubject(sub.id, sub.name, sub.color || '')}
-                        className={`subject-select-btn ${isSelected ? 'is-selected' : ''}`}
-                      >
-                        <span style={{
-                          width: '8px',
-                          height: '8px',
-                          borderRadius: '50%',
-                          backgroundColor: sub.color || 'var(--accent-olive)',
-                          flexShrink: 0,
-                        }} />
-                        <span>{sub.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+        {/* Right Controls, Subject Selection & Live Instrument Wave */}
+        <div
+          className="hairline-panel"
+          style={{
+            padding: '28px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: '24px',
+          }}
+        >
+          {/* Field Readout & Calibration Slider */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div>
+              <div className="text-meta" style={{ marginBottom: '8px' }}>
+                {activeField.code} · {activeField.frequencyLabel}
+              </div>
+              <p style={{ fontSize: '14.5px', color: 'var(--design-ink)', lineHeight: 1.55 }}>
+                {activeField.description}
+              </p>
             </div>
-          )}
 
-          {/* ── Active session subject badge (RUNNING/PAUSED) ── */}
-          {isActive && selectedSubjectName && (
-            <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-              <div style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 18px',
-                backgroundColor: 'var(--bg-subtle)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-badge)',
-                fontSize: '13px',
-                fontWeight: 600,
-                color: 'var(--text-primary)',
-              }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: selectedSubjectColor || 'var(--accent-olive)' }} />
-                <span>{selectedSubjectName}</span>
+            {/* Calibration Slider + Wave Preview matching Board 03 */}
+            <div
+              style={{
+                padding: '18px',
+                borderRadius: '20px',
+                backgroundColor: 'var(--design-canvas)',
+                border: '1px solid var(--design-border)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label htmlFor="lens-focus-slider" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--design-ink)' }}>
+                  Ambient Focus Density
+                </label>
+                <span className="font-mono" style={{ fontSize: '12px', color: 'var(--design-ink-muted)' }}>
+                  {focusCalibration}%
+                </span>
+              </div>
+
+              <input
+                id="lens-focus-slider"
+                type="range"
+                min={20}
+                max={100}
+                value={focusCalibration}
+                onChange={(e) => setFocusCalibration(Number(e.target.value))}
+                className="instrument-range"
+              />
+
+              <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '6px' }}>
+                <HarmonicWaveform
+                  width={260}
+                  height={44}
+                  cycles={activeField.waveCycles}
+                  amplitude={focusCalibration / 100}
+                  phase={isRunning ? (elapsedSeconds * 0.45) : 0}
+                />
               </div>
             </div>
-          )}
 
-          {/* ── Action Buttons ── */}
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
+            {/* Subject Selector (when IDLE) */}
             {isIdle && (
-              <>
-                <button onClick={handleStart} className="btn btn-primary" style={{ padding: '12px 32px', fontSize: '15px', minWidth: '160px' }}>
-                  <Play size={16} fill="currentColor" />
+              <div>
+                <label className="form-label" style={{ marginBottom: '10px' }}>
+                  Select Subject to Focus On
+                </label>
+                {loadingSubjects ? (
+                  <p style={{ color: 'var(--design-ink-muted)', fontSize: '13px' }}>Loading subjects...</p>
+                ) : subjects.length === 0 ? (
+                  <div
+                    style={{
+                      textAlign: 'center',
+                      padding: '18px',
+                      border: '1px dashed var(--design-border-strong)',
+                      borderRadius: 'var(--design-radius)',
+                    }}
+                  >
+                    <p style={{ color: 'var(--design-ink-muted)', fontSize: '13px', marginBottom: '10px' }}>No subjects yet.</p>
+                    <button onClick={() => navigate('/subjects')} className="btn btn-outline" style={{ fontSize: '12.5px', padding: '7px 16px' }}>
+                      <BookOpen size={13} />
+                      <span>Create a Subject</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    {subjects.map((sub) => {
+                      const isSelected = selectedSubjectId === sub.id;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => setSelectedSubject(sub.id, sub.name, sub.color || '')}
+                          className={`subject-select-btn ${isSelected ? 'is-selected' : ''}`}
+                        >
+                          <span
+                            style={{
+                              width: '7px',
+                              height: '7px',
+                              borderRadius: '50%',
+                              backgroundColor: isSelected ? 'var(--design-accent-ink)' : sub.color || 'var(--design-accent)',
+                              flexShrink: 0,
+                            }}
+                          />
+                          <span>{sub.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Active Session Subject Readout */}
+            {isActive && selectedSubjectName && (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '12px 16px',
+                  borderRadius: '18px',
+                  backgroundColor: 'var(--design-surface-alt)',
+                  border: '1px solid var(--design-border)',
+                }}
+              >
+                <span className="text-meta">Active Subject</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', fontWeight: 500 }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: selectedSubjectColor || 'var(--design-accent)' }} />
+                  {selectedSubjectName}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '14px', borderTop: '1px solid var(--design-border)' }}>
+            {isIdle && (
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button onClick={handleStart} className="btn btn-primary" style={{ flex: 1, padding: '12px 24px', fontSize: '14.5px' }}>
+                  <Play size={15} fill="currentColor" />
                   <span>Start Session</span>
                 </button>
 
@@ -377,152 +533,110 @@ export const FocusTimer: React.FC = () => {
                       });
                     }}
                     className="btn btn-outline"
-                    style={{ padding: '12px 20px', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '7px' }}
+                    style={{ padding: '12px 18px', fontSize: '13.5px' }}
                     title="Pop out floating timer (requires active session)"
                   >
                     <ExternalLink size={14} />
                     <span>Pop out timer</span>
                   </button>
                 )}
-              </>
+              </div>
             )}
 
             {isRunning && (
-              <>
-                <button onClick={pause} className="btn btn-outline" style={{ padding: '12px 28px', fontSize: '15px' }}>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button onClick={pause} className="btn btn-outline" style={{ flex: 1, padding: '12px 20px', fontSize: '14px' }}>
                   <Pause size={15} />
                   <span>Pause</span>
                 </button>
-                <button
-                  onClick={handleStop}
-                  className="btn btn-primary"
-                  style={{ padding: '12px 28px', fontSize: '15px' }}
-                >
+                <button onClick={handleStop} className="btn btn-primary" style={{ flex: 1, padding: '12px 20px', fontSize: '14px' }}>
                   <Square size={14} fill="currentColor" />
                   <span>End &amp; Save</span>
                 </button>
-              </>
+              </div>
             )}
 
             {isPaused && (
-              <>
-                <button onClick={resume} className="btn btn-primary" style={{ padding: '12px 28px', fontSize: '15px' }}>
-                  <Play size={16} fill="currentColor" />
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button onClick={resume} className="btn btn-primary" style={{ flex: 1, padding: '12px 20px', fontSize: '14px' }}>
+                  <Play size={15} fill="currentColor" />
                   <span>Resume</span>
                 </button>
-                <button
-                  onClick={handleStop}
-                  className="btn btn-outline"
-                  style={{ padding: '12px 28px', fontSize: '15px' }}
-                >
+                <button onClick={handleStop} className="btn btn-outline" style={{ flex: 1, padding: '12px 20px', fontSize: '14px' }}>
                   <Square size={14} fill="currentColor" />
                   <span>End &amp; Save</span>
                 </button>
-              </>
+              </div>
             )}
 
             {isActive && (
-              <>
-                {/* Pop out timer button / Fallback indicator */}
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 {isPipSupported ? (
                   <button
                     type="button"
                     onClick={isPipActive ? closePip : openPip}
                     className="btn btn-outline"
-                    style={{
-                      padding: '12px 22px',
-                      fontSize: '15px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                    }}
-                    title={isPipActive ? 'Dock floating timer back to page' : 'Pop out timer into an always-on-top floating mini player'}
+                    style={{ flex: 1, padding: '10px 16px', fontSize: '13px' }}
                   >
-                    <ExternalLink size={15} />
+                    <ExternalLink size={14} />
                     <span>{isPipActive ? 'Dock Timer' : 'Pop out timer'}</span>
                   </button>
                 ) : (
                   <div
                     style={{
+                      flex: 1,
                       display: 'inline-flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '6px',
                       fontSize: '12px',
-                      color: 'var(--text-muted)',
+                      color: 'var(--design-ink-muted)',
                       padding: '10px 14px',
-                      borderRadius: 'var(--radius-btn)',
-                      backgroundColor: 'var(--bg-subtle)',
-                      border: '1px solid var(--border)',
+                      borderRadius: 'var(--design-control-radius)',
+                      backgroundColor: 'var(--design-surface-alt)',
+                      border: '1px solid var(--design-border)',
                     }}
-                    title="Document Picture-in-Picture API is supported in Chrome & Edge (v116+). The in-app mini timer remains active when navigating across Veyro."
                   >
                     <Info size={13} />
                     <span>In-app mini timer active</span>
                   </div>
                 )}
 
-                <button onClick={handleReset} className="btn btn-danger" style={{ padding: '12px 20px', fontSize: '15px' }}>
-                  <RotateCcw size={14} />
+                <button onClick={handleReset} className="btn btn-danger" style={{ padding: '10px 18px', fontSize: '13px' }}>
+                  <RotateCcw size={13} />
                   <span>Reset</span>
                 </button>
-              </>
+              </div>
             )}
 
             {isCompleted && (
-              <button
-                onClick={handleReset}
-                className="btn btn-primary"
-                style={{ padding: '12px 32px', fontSize: '15px', minWidth: '180px' }}
-              >
+              <button onClick={handleReset} className="btn btn-primary" style={{ width: '100%', padding: '13px 24px', fontSize: '14.5px' }}>
                 <RotateCcw size={15} />
                 <span>Start New Session</span>
               </button>
             )}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ── Today Stats ── */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gap: '16px',
-        marginBottom: '24px',
-      }}>
-        <div style={{
-          backgroundColor: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-lg)',
-          padding: '22px',
-          boxShadow: 'var(--shadow-sm)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-        }}>
+      {/* ── Today Stats Row ── */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+        <div className="hairline-panel" style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-            <Clock size={15} color="var(--text-muted)" />
-            <span className="text-meta">Today's Focus Time</span>
+            <Clock size={14} color="var(--design-accent)" />
+            <span className="text-meta">Today&apos;s Focus Time</span>
           </div>
-          <div style={{ fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums', fontSize: '28px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+          <div className="font-digits" style={{ fontSize: '28px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--design-ink)' }}>
             {loadingSessions ? '—' : formatSecondsHuman(todaySeconds)}
           </div>
         </div>
 
-        <div style={{
-          backgroundColor: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-lg)',
-          padding: '22px',
-          boxShadow: 'var(--shadow-sm)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-        }}>
+        <div className="hairline-panel" style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-            <Play size={15} color="var(--text-muted)" />
+            <Play size={14} color="var(--design-accent)" />
             <span className="text-meta">Sessions Today</span>
           </div>
-          <div style={{ fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums', fontSize: '28px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+          <div className="font-digits" style={{ fontSize: '28px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--design-ink)' }}>
             {loadingSessions ? '—' : todaySessions.length}
           </div>
         </div>
@@ -530,21 +644,27 @@ export const FocusTimer: React.FC = () => {
 
       {/* ── Today's Sessions History ── */}
       <div>
-        <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '14px', letterSpacing: '-0.01em' }}>
-          Today's Sessions
+        <h3 className="title-section" style={{ fontSize: '26px', marginBottom: '14px' }}>
+          Today&apos;s Sessions
         </h3>
         {loadingSessions ? (
-          <div style={{ padding: '40px', textAlign: 'center' }}>
-            <div style={{ width: '28px', height: '28px', border: '2px solid var(--border)', borderTopColor: 'var(--accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto' }} />
-          </div>
+          <CalibratedLoader compact message="Loading today's sessions..." />
         ) : (
           <FocusHistoryList
             sessions={todaySessions}
             onDeleteSession={handleDeleteSession}
-            emptyMessage="No sessions completed today yet. Start a timer to record your first session!"
+            emptyMessage="No sessions completed today yet. Start the stopwatch to record your first session!"
           />
         )}
       </div>
+
+      <style>{`
+        @media (max-width: 920px) {
+          .focus-lab-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 };

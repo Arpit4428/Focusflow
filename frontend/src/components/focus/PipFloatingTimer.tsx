@@ -1,5 +1,6 @@
 import React from 'react';
 import { useFocusTimer } from '../../hooks/useFocusTimer';
+import { VeyroBrandMark } from '../common/AcousticLens';
 import { Play, Pause, Square, ExternalLink } from 'lucide-react';
 
 interface PipFloatingTimerProps {
@@ -46,9 +47,9 @@ export const PipFloatingTimer: React.FC<PipFloatingTimerProps> = ({ onClose, onF
         height: '100%',
         padding: '16px 20px',
         boxSizing: 'border-box',
-        backgroundColor: 'var(--bg)',
-        color: 'var(--text-primary)',
-        fontFamily: 'var(--font-sans)',
+        backgroundColor: 'var(--design-canvas)',
+        color: 'var(--design-ink)',
+        fontFamily: 'var(--design-font-sans)',
         userSelect: 'none',
       }}
     >
@@ -62,33 +63,17 @@ export const PipFloatingTimer: React.FC<PipFloatingTimerProps> = ({ onClose, onF
         }}
       >
         {/* Brand identity */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <div
-            style={{
-              width: '18px',
-              height: '18px',
-              borderRadius: '4px',
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-inverse)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '10px',
-              fontWeight: 800,
-            }}
-          >
-            ✦
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <VeyroBrandMark size={16} variant="star" />
           <span
             style={{
-              fontSize: '11px',
-              fontWeight: 800,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: 'var(--text-primary)',
+              fontFamily: 'var(--design-font-display)',
+              fontSize: '18px',
+              lineHeight: 1,
+              color: 'var(--design-ink)',
             }}
           >
-            VEYRO
+            Veyro
           </span>
         </div>
 
@@ -132,15 +117,17 @@ export const PipFloatingTimer: React.FC<PipFloatingTimerProps> = ({ onClose, onF
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
-              padding: '2px 7px',
-              borderRadius: 'var(--radius-badge)',
-              backgroundColor: isRunning ? 'var(--accent-olive-light)' : 'var(--accent-amber-subtle)',
-              border: `1px solid ${isRunning ? 'rgba(68, 89, 62, 0.3)' : 'rgba(212, 168, 67, 0.3)'}`,
+              padding: '3px 9px',
+              borderRadius: 'var(--design-control-radius)',
+              backgroundColor: isRunning ? 'var(--design-accent-subtle)' : 'var(--design-surface-alt)',
+              border: '1px solid var(--design-border)',
+              fontFamily: 'var(--design-font-mono)',
               fontSize: '10px',
-              fontWeight: 700,
-              letterSpacing: '0.05em',
+              fontWeight: 500,
+              letterSpacing: '0.06em',
               textTransform: 'uppercase',
-              color: isRunning ? 'var(--text-primary)' : 'var(--accent-amber)',
+              color: isRunning ? 'var(--design-accent)' : 'var(--design-ink-muted)',
+              whiteSpace: 'nowrap',
             }}
           >
             <span
@@ -148,8 +135,7 @@ export const PipFloatingTimer: React.FC<PipFloatingTimerProps> = ({ onClose, onF
                 width: '6px',
                 height: '6px',
                 borderRadius: '50%',
-                backgroundColor: isRunning ? 'var(--accent-olive)' : 'var(--accent-amber)',
-                boxShadow: isRunning ? '0 0 6px rgba(68, 89, 62, 0.8)' : 'none',
+                backgroundColor: isRunning ? 'var(--design-accent)' : 'var(--design-ink-muted)',
               }}
             />
             <span>{isRunning ? 'Focus' : 'Paused'}</span>

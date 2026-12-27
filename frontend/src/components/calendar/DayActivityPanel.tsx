@@ -61,39 +61,22 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
       (activity.sessions && activity.sessions.length > 0));
 
   return (
-    <div style={{
-      backgroundColor: 'var(--surface)',
-      border: '1px solid var(--border)',
-      borderRadius: 'var(--radius-xl)',
-      padding: '28px',
-      boxShadow: 'var(--shadow-sm)',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '24px',
-    }}>
+    <div
+      className="hairline-panel"
+      style={{
+        padding: '28px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '24px',
+      }}
+    >
       {/* Panel Header */}
       <div>
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          fontSize: '11px',
-          fontWeight: 600,
-          textTransform: 'uppercase',
-          letterSpacing: '0.04em',
-          color: 'var(--text-muted)',
-          marginBottom: '6px',
-        }}>
-          <CalendarIcon size={13} />
+        <div className="text-meta" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+          <CalendarIcon size={13} color="var(--design-accent)" />
           <span>DAY OVERVIEW</span>
         </div>
-        <h3 style={{
-          fontSize: '20px',
-          fontWeight: 700,
-          letterSpacing: '-0.02em',
-          color: 'var(--text-primary)',
-          margin: 0,
-        }}>
+        <h3 className="title-section" style={{ fontSize: '26px', margin: 0 }}>
           {formattedDate}
         </h3>
       </div>
@@ -106,29 +89,30 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
       }}>
         <div style={{
           padding: '16px',
-          backgroundColor: 'var(--surface-sage)',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--border)',
+          backgroundColor: 'var(--design-surface-alt)',
+          borderRadius: '18px',
+          border: '1px solid var(--design-border)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 600, color: 'var(--text-primary)', textTransform: 'uppercase' }}>
-            <Clock size={13} />
+          <div className="text-meta" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '10.5px' }}>
+            <Clock size={12} color="var(--design-accent)" />
             <span>Focus Time</span>
           </div>
-          <div style={{ fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)', marginTop: '4px' }}>
+          <div className="font-mono" style={{ fontSize: '24px', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--design-ink)', marginTop: '4px' }}>
             {activity ? formatSeconds(activity.totalFocusSeconds) : '0m'}
           </div>
         </div>
 
         <div style={{
           padding: '16px',
-          backgroundColor: 'var(--bg-secondary)',
-          borderRadius: 'var(--radius-md)',
+          backgroundColor: 'var(--design-canvas)',
+          borderRadius: '18px',
+          border: '1px solid var(--design-border)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-            <CheckCircle2 size={13} />
+          <div className="text-meta" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '10.5px' }}>
+            <CheckCircle2 size={12} color="var(--design-accent)" />
             <span>Tasks Done</span>
           </div>
-          <div style={{ fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)', marginTop: '4px' }}>
+          <div className="font-mono" style={{ fontSize: '24px', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--design-ink)', marginTop: '4px' }}>
             {activity ? `${activity.completedTaskCount} / ${activity.taskCount}` : '0 / 0'}
           </div>
         </div>
@@ -138,11 +122,11 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
         <div style={{
           textAlign: 'center',
           padding: '40px 16px',
-          backgroundColor: 'var(--bg-secondary)',
-          borderRadius: 'var(--radius-md)',
-          border: '1px dashed var(--border)',
-          color: 'var(--text-secondary)',
-          fontSize: '13px',
+          backgroundColor: 'var(--design-canvas)',
+          borderRadius: '18px',
+          border: '1px dashed var(--design-border-strong)',
+          color: 'var(--design-ink-muted)',
+          fontSize: '13.5px',
         }}>
           <p style={{ margin: 0 }}>No study sessions or tasks logged for this date.</p>
         </div>
@@ -171,7 +155,7 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
                               width: '10px',
                               height: '10px',
                               borderRadius: '50%',
-                              backgroundColor: sb.color || '#94a3b8',
+                              backgroundColor: sb.color || 'var(--design-accent)',
                             }}
                           />
                           <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
@@ -191,7 +175,7 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
                         <div style={{
                           height: '100%',
                           width: `${pct}%`,
-                          backgroundColor: sb.color || '#94a3b8',
+                          backgroundColor: sb.color || 'var(--design-accent)',
                           borderRadius: 'var(--radius-pill)',
                         }} />
                       </div>
@@ -222,9 +206,9 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         padding: '10px 14px',
-                        backgroundColor: isCompleted ? 'var(--bg-primary)' : 'var(--bg-secondary)',
-                        borderRadius: 'var(--radius-md)',
-                        border: '1px solid var(--border)',
+                        backgroundColor: isCompleted ? 'var(--design-canvas)' : 'var(--design-surface-alt)',
+                        borderRadius: '18px',
+                        border: '1px solid var(--design-border)',
                         opacity: isCompleted ? 0.65 : 1,
                       }}
                     >
@@ -258,7 +242,7 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
                                 width: '6px',
                                 height: '6px',
                                 borderRadius: '50%',
-                                backgroundColor: task.color || '#94a3b8',
+                                backgroundColor: task.color || 'var(--design-accent)',
                               }}
                             />
                             <span>{task.subject}</span>
@@ -293,9 +277,9 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       padding: '10px 14px',
-                      backgroundColor: 'var(--bg-secondary)',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid var(--border)',
+                      backgroundColor: 'var(--design-canvas)',
+                      borderRadius: '18px',
+                      border: '1px solid var(--design-border)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -304,7 +288,7 @@ export const DayActivityPanel: React.FC<DayActivityPanelProps> = ({
                           width: '8px',
                           height: '8px',
                           borderRadius: '50%',
-                          backgroundColor: sess.color || '#94a3b8',
+                          backgroundColor: sess.color || 'var(--design-accent)',
                         }}
                       />
                       <div>

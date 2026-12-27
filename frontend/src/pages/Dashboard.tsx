@@ -6,6 +6,12 @@ import { sessionService } from '../services/sessionService';
 import { DailyGoalModal } from '../components/dashboard/DailyGoalModal';
 import { userService } from '../services/userService';
 import { useAuth } from '../context/AuthContext';
+import { CalibratedLoader } from '../components/common/CalibratedLoader';
+import {
+  AcousticLens,
+  HarmonicWaveform,
+  INSTRUMENT_FIELDS,
+} from '../components/common/AcousticLens';
 import type { DashboardData } from '../types/dashboard';
 import type { ApiError } from '../types/auth';
 import {
@@ -31,6 +37,7 @@ export const Dashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
   const [animatedPercent, setAnimatedPercent] = useState(0);
+  const [selectedFieldIdx, setSelectedFieldIdx] = useState(0);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
@@ -110,19 +117,7 @@ export const Dashboard: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '120px 20px', gap: '16px' }}>
-        <div style={{
-          width: '32px',
-          height: '32px',
-          border: '2px solid var(--border)',
-          borderTopColor: 'var(--accent)',
-          borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }} />
-        <span className="text-meta">Synthesizing study velocity...</span>
-      </div>
-    );
+    return <CalibratedLoader message="Synthesizing study velocity..." />;
   }
 
   if (error || !data) {
@@ -145,22 +140,12 @@ export const Dashboard: React.FC = () => {
   const todayMinutes = Math.floor(data.todayFocusSeconds / 60);
   const progressPercent = Math.min(100, Math.round((data.todayFocusSeconds / goalSeconds) * 100));
   const { hrs, mins } = formatDurationParts(data.todayFocusSeconds);
-
-  // Maximum minutes for weekly rhythm scale
   const maxWeeklyMinutes = Math.max(...data.weeklyFocus.map((d) => d.minutes), 60);
-
-  // Circular progress ring geometry
-  const circleRadius = 90;
-  const circumference = 2 * Math.PI * circleRadius;
-  const strokeDashoffset = circumference - (circumference * Math.min(100, animatedPercent)) / 100;
+  const activeField = INSTRUMENT_FIELDS[selectedFieldIdx];
 
   return (
-    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}>
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 1: TOP HEADER ROW (Full-Width Greeting & Quick Actions)
-          Left: Welcome back greeting
-          Right: Primary action buttons
-          ═══════════════════════════════════════════════════════════════ */}
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+      {/* ── Top Header Row ── */}
       <header
         style={{
           display: 'flex',
@@ -168,6 +153,8 @@ export const Dashboard: React.FC = () => {
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '20px',
+          paddingBottom: '22px',
+          borderBottom: '1px solid var(--design-border)',
         }}
         className="dashboard-header"
       >
@@ -175,23 +162,18 @@ export const Dashboard: React.FC = () => {
           className="display-hero"
           style={{
             margin: 0,
-            lineHeight: 1.1,
-            fontSize: 'clamp(32px, 4.5vw, 48px)',
+            lineHeight: 1.06,
+            fontSize: 'calc(clamp(32px, 4.4vw, 50px) * var(--design-display-scale))',
           }}
         >
           Welcome back, {userName}.
         </h1>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <button
             onClick={() => navigate('/focus')}
             className="btn btn-primary"
-            style={{
-              padding: '12px 24px',
-              fontSize: '13px',
-              fontWeight: 600,
-              gap: '8px',
-            }}
+            style={{ padding: '11px 22px', fontSize: '13.5px' }}
           >
             <Play size={14} fill="currentColor" />
             <span>Launch Focus Studio</span>
@@ -201,64 +183,48 @@ export const Dashboard: React.FC = () => {
           <button
             onClick={() => navigate('/tasks')}
             className="btn btn-outline"
-            style={{
-              padding: '12px 22px',
-              fontSize: '13px',
-              fontWeight: 600,
-            }}
+            style={{ padding: '11px 20px', fontSize: '13.5px' }}
           >
             <span>Manage Coursework</span>
           </button>
         </div>
       </header>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 2: MAIN DASHBOARD SECTION (Two Balanced Columns)
-          Left: Today's Focus Centerpiece
-          Right: Priority Assignment Queue
-          ═══════════════════════════════════════════════════════════════ */}
+      {/* ── Main Two-Column Section: Calibrated Focus Centerpiece + Assignment Queue ── */}
       <section
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+          gridTemplateColumns: 'minmax(0, 1.06fr) minmax(0, 1fr)',
           gap: '24px',
           alignItems: 'stretch',
         }}
         className="main-dashboard-grid"
       >
-        {/* ── Left Column: Today's Focus Centerpiece ── */}
+        {/* Left: Today's Focus Duration + Instrument Lens Ring & Waveform Preview */}
         <div
-          className="editorial-panel corner-ticks"
+          className="hairline-panel"
           style={{
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: '24px',
-            boxShadow: 'var(--shadow-md)',
-            height: '100%',
+            gap: '20px',
+            padding: '28px',
           }}
         >
-          {/* Header row */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={14} style={{ color: 'var(--text-muted)' }} />
-              <span className="text-meta">Today's Focus Duration</span>
+              <Clock size={14} style={{ color: 'var(--design-accent)' }} />
+              <span className="text-meta">01 / Today&apos;s Focus Duration</span>
             </div>
             <button
               type="button"
               onClick={() => setIsGoalModalOpen(true)}
-              className="btn-ghost"
+              className="btn btn-outline"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontFamily: 'var(--font-digits)',
-                fontVariantNumeric: 'tabular-nums',
+                fontFamily: 'var(--design-font-mono)',
                 fontSize: '11px',
-                fontWeight: 600,
-                padding: '3px 8px',
-                borderRadius: '4px',
-                border: '1px solid var(--border)',
+                padding: '5px 12px',
+                height: '28px',
               }}
               title="Edit Daily Goal Target"
             >
@@ -267,91 +233,78 @@ export const Dashboard: React.FC = () => {
             </button>
           </div>
 
-          {/* Distinctive Animated Circular Progress Ring Centerpiece */}
+          {/* Interactive Field Pill Switcher + Synchronized Ring & Waveform */}
           <div
             style={{
-              position: 'relative',
               display: 'flex',
-              alignItems: 'center',
               justifyContent: 'center',
-              padding: '8px 0',
             }}
           >
-            <svg width="220" height="220" viewBox="0 0 220 220" style={{ overflow: 'visible' }}>
-              {/* Background Ring Track */}
-              <circle
-                cx="110"
-                cy="110"
-                r={circleRadius}
-                fill="none"
-                stroke="var(--border)"
-                strokeWidth="8"
-                opacity="0.6"
-              />
-              {/* Subtle Inner Hairline Calibration Ring */}
-              <circle
-                cx="110"
-                cy="110"
-                r={circleRadius - 12}
-                fill="none"
-                stroke="var(--border-subtle)"
-                strokeWidth="1"
-                strokeDasharray="2 6"
-              />
-              {/* Animated Foreground Progress Arc */}
-              <circle
-                cx="110"
-                cy="110"
-                r={circleRadius}
-                fill="none"
-                stroke={isGoalReached ? 'var(--accent-amber)' : 'var(--text-primary)'}
-                strokeWidth="8"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
-                transform="rotate(-90 110 110)"
-                style={{
-                  transition: 'stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.3s ease',
-                }}
-              />
-            </svg>
-
-            {/* Inside the Ring: Centered Numerals & Status */}
             <div
+              role="tablist"
+              aria-label="Focus instrument fields"
               style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
+                display: 'inline-flex',
+                flexWrap: 'wrap',
                 justifyContent: 'center',
-                textAlign: 'center',
-                pointerEvents: 'none',
+                gap: '4px',
+                padding: '4px',
+                borderRadius: 'var(--design-control-radius)',
+                backgroundColor: 'var(--design-surface-alt)',
+                border: '1px solid var(--design-border)',
               }}
             >
+              {INSTRUMENT_FIELDS.map((field, idx) => {
+                const isSelected = idx === selectedFieldIdx;
+                return (
+                  <button
+                    key={field.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setSelectedFieldIdx(idx)}
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: 'var(--design-control-radius)',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      backgroundColor: isSelected ? 'var(--design-accent)' : 'transparent',
+                      color: isSelected ? 'var(--design-accent-ink)' : 'var(--design-ink-muted)',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {field.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Centerpiece Calibrated Focus Ring with Live Daily Progress */}
+          <div style={{ padding: '4px 0' }}>
+            <AcousticLens
+              size={224}
+              focusIntensity={Math.max(activeField.focusDefault, progressPercent)}
+              fieldIndex={selectedFieldIdx}
+              showDegreeLabels={false}
+              progressRatio={Math.min(1, animatedPercent / 100)}
+            >
               <span
-                style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: 'var(--text-muted)',
-                  marginBottom: '6px',
-                }}
+                className="text-meta"
+                style={{ fontSize: '10px', marginBottom: '6px' }}
               >
-                Today's Study
+                Today&apos;s Study
               </span>
 
               <div
+                className="font-digits"
                 style={{
-                  fontFamily: 'var(--font-digits)',
-                  fontVariantNumeric: 'tabular-nums',
-                  fontSize: hrs > 0 ? '38px' : '44px',
-                  fontWeight: 700,
+                  fontSize: hrs > 0 ? '34px' : '40px',
+                  fontWeight: 600,
                   letterSpacing: '-0.03em',
                   lineHeight: 1,
-                  color: 'var(--text-primary)',
+                  color: 'var(--design-ink)',
                 }}
               >
                 {hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`}
@@ -360,177 +313,186 @@ export const Dashboard: React.FC = () => {
               <div style={{ marginTop: '8px' }}>
                 {isGoalReached ? (
                   <span
+                    className="badge"
                     style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '11px',
-                      fontFamily: 'var(--font-sans)',
-                      fontWeight: 600,
-                      color: 'var(--accent-amber)',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      backgroundColor: 'var(--accent-amber-subtle)',
-                      border: '1px solid rgba(212, 168, 67, 0.25)',
+                      backgroundColor: 'var(--design-accent)',
+                      color: 'var(--design-accent-ink)',
+                      fontSize: '10px',
                     }}
                   >
-                    <Sparkles size={11} /> GOAL ACHIEVED
+                    <Sparkles size={10} /> Goal Achieved
                   </span>
                 ) : (
                   <span
+                    className="font-digits"
                     style={{
-                      fontFamily: 'var(--font-digits)',
-                      fontVariantNumeric: 'tabular-nums',
                       fontSize: '12px',
-                      fontWeight: 600,
-                      color: 'var(--text-secondary)',
+                      fontWeight: 500,
+                      color: 'var(--design-ink-muted)',
                     }}
                   >
                     {progressPercent}% completed
                   </span>
                 )}
               </div>
-            </div>
+            </AcousticLens>
           </div>
 
-          {/* Supporting Information Metrics Grid */}
+          {/* Instrument Waveform Strip matching Selected Field */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              padding: '10px 16px',
+              borderRadius: 'var(--design-control-radius)',
+              backgroundColor: 'var(--design-canvas)',
+              border: '1px solid var(--design-border)',
+            }}
+          >
+            <span className="text-meta" style={{ fontSize: '10.5px', whiteSpace: 'nowrap' }}>
+              {activeField.code} · {activeField.frequencyLabel}
+            </span>
+            <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+              <HarmonicWaveform
+                width={140}
+                height={26}
+                cycles={activeField.waveCycles}
+                amplitude={Math.max(0.35, (progressPercent || activeField.focusDefault) / 100)}
+              />
+            </div>
+            <span className="font-mono" style={{ fontSize: '10.5px', color: 'var(--design-accent)', whiteSpace: 'nowrap' }}>
+              {activeField.name}
+            </span>
+          </div>
+
+          {/* Supporting Metrics Capsule */}
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
               gap: '8px',
-              padding: '12px 14px',
-              backgroundColor: 'var(--bg-subtle)',
-              borderRadius: '8px',
-              border: '1px solid var(--border)',
+              padding: '14px 16px',
+              backgroundColor: 'var(--design-surface-alt)',
+              borderRadius: '18px',
+              border: '1px solid var(--design-border)',
               textAlign: 'center',
             }}
           >
             <div>
-              <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '2px' }}>
+              <div className="text-meta" style={{ fontSize: '10px', marginBottom: '2px' }}>
                 Daily Target
               </div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums' }}>
+              <div className="font-mono" style={{ fontSize: '13.5px', fontWeight: 500, color: 'var(--design-ink)' }}>
                 {formatGoal(goalMinutes)}
               </div>
             </div>
 
-            <div style={{ borderLeft: '1px solid var(--border)', borderRight: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '2px' }}>
+            <div style={{ borderLeft: '1px solid var(--design-border)', borderRight: '1px solid var(--design-border)' }}>
+              <div className="text-meta" style={{ fontSize: '10px', marginBottom: '2px' }}>
                 Completion
               </div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: isGoalReached ? 'var(--accent-amber)' : 'var(--text-primary)', fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums' }}>
+              <div
+                className="font-mono"
+                style={{
+                  fontSize: '13.5px',
+                  fontWeight: 500,
+                  color: isGoalReached ? 'var(--design-accent)' : 'var(--design-ink)',
+                }}
+              >
                 {progressPercent}%
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '2px' }}>
+              <div className="text-meta" style={{ fontSize: '10px', marginBottom: '2px' }}>
                 Remaining
               </div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums' }}>
-                {isGoalReached ? 'Complete' : `${Math.max(0, goalMinutes - todayMinutes)}m`}
+              <div className="font-mono" style={{ fontSize: '13.5px', fontWeight: 500, color: 'var(--design-ink-muted)' }}>
+                {isGoalReached ? 'Done' : `${Math.max(0, goalMinutes - todayMinutes)}m`}
               </div>
             </div>
           </div>
 
-          {/* Quick Action Button: Launch Focus Mode directly */}
           <button
             onClick={() => navigate('/focus')}
             className="btn btn-outline"
-            style={{
-              width: '100%',
-              padding: '11px',
-              borderRadius: '8px',
-              fontSize: '13px',
-              fontWeight: 600,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-            }}
+            style={{ width: '100%', padding: '12px' }}
           >
             <Play size={13} fill="currentColor" />
             <span>Resume Focus Session</span>
           </button>
         </div>
 
-        {/* ── Right Column: Priority Assignment Queue ── */}
+        {/* Right: Priority Assignment Queue */}
         <div
-          className="editorial-panel corner-ticks"
+          className="hairline-panel"
           style={{
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             gap: '20px',
-            boxShadow: 'var(--shadow-md)',
-            height: '100%',
+            padding: '28px',
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* Header row */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ color: 'var(--accent-coral)', fontSize: '11px' }}>●</span>
-                <span className="text-meta">Priority Assignment Queue</span>
+                <span style={{ color: 'var(--design-accent)', fontSize: '10px' }}>●</span>
+                <span className="text-meta">02 / Priority Assignment Queue</span>
               </div>
               <Link
                 to="/tasks"
+                className="font-mono"
                 style={{
                   fontSize: '11px',
-                  fontFamily: 'var(--font-sans)',
-                  fontWeight: 600,
-                  color: 'var(--text-muted)',
+                  fontWeight: 500,
+                  color: 'var(--design-ink-muted)',
                   textDecoration: 'none',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 VIEW ALL ({data.pendingTasks}) →
               </Link>
             </div>
 
-            {/* Coursework summary status card */}
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '12px 14px',
-                borderRadius: '8px',
-                backgroundColor: 'var(--bg-subtle)',
-                border: '1px solid var(--border)',
+                padding: '14px 18px',
+                borderRadius: '18px',
+                backgroundColor: 'var(--design-surface-alt)',
+                border: '1px solid var(--design-border)',
+                gap: '12px',
               }}
             >
               <div>
-                <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                <div className="text-meta" style={{ fontSize: '10px' }}>
                   Coursework Status
                 </div>
-                <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-digits)', marginTop: '2px' }}>
-                  {data.completedTasks} completed <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--text-muted)' }}>of {data.totalTasks} total</span>
+                <div className="font-mono" style={{ fontSize: '16px', fontWeight: 500, color: 'var(--design-ink)', marginTop: '3px' }}>
+                  {data.completedTasks} completed{' '}
+                  <span style={{ fontSize: '12px', color: 'var(--design-ink-muted)', fontFamily: 'var(--design-font-sans)' }}>
+                    of {data.totalTasks} total
+                  </span>
                 </div>
               </div>
               <span
-                style={{
-                  display: 'inline-block',
-                  padding: '3px 10px',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  backgroundColor: data.pendingTasks > 0 ? 'var(--accent-coral-subtle)' : 'var(--accent-olive-light)',
-                  color: data.pendingTasks > 0 ? 'var(--accent-coral)' : 'var(--accent-olive)',
-                  border: '1px solid var(--border)',
-                }}
+                className={`badge ${data.pendingTasks > 0 ? 'badge-priority-HIGH' : 'badge-status-COMPLETED'}`}
               >
                 {data.pendingTasks} pending
               </span>
             </div>
 
-            {/* Task Row Items */}
             {data.recentTasks.length === 0 ? (
-              <div style={{ padding: '36px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
+              <div style={{ padding: '44px 0', textAlign: 'center', color: 'var(--design-ink-muted)', fontSize: '13.5px' }}>
                 No active coursework scheduled. All assignments clear.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {data.recentTasks.slice(0, 4).map((task) => {
                   const isCompleted = task.status === 'COMPLETED';
                   return (
@@ -541,33 +503,33 @@ export const Dashboard: React.FC = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: '12px',
-                        padding: '10px 12px',
-                        borderRadius: '8px',
-                        backgroundColor: 'var(--bg-subtle)',
-                        border: '1px solid var(--border)',
-                        transition: 'var(--transition-fast)',
-                        opacity: isCompleted ? 0.5 : 1,
+                        padding: '12px 16px',
+                        borderRadius: '18px',
+                        backgroundColor: 'var(--design-canvas)',
+                        border: '1px solid var(--design-border)',
+                        transition: 'opacity var(--design-duration) var(--design-ease)',
+                        opacity: isCompleted ? 0.55 : 1,
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                         <button
                           onClick={() => handleToggleTask(task.id)}
                           aria-label={isCompleted ? 'Mark pending' : 'Mark completed'}
                           style={{
-                            color: isCompleted ? 'var(--accent-olive)' : 'var(--text-muted)',
+                            color: isCompleted ? 'var(--design-accent)' : 'var(--design-ink-muted)',
                             display: 'flex',
                             alignItems: 'center',
                             flexShrink: 0,
                           }}
                         >
-                          {isCompleted ? <CheckCircle2 size={16} /> : <Circle size={16} />}
+                          {isCompleted ? <CheckCircle2 size={18} /> : <Circle size={18} />}
                         </button>
                         <div style={{ minWidth: 0 }}>
                           <div
                             style={{
-                              fontSize: '13px',
+                              fontSize: '13.5px',
                               fontWeight: 500,
-                              color: 'var(--text-primary)',
+                              color: 'var(--design-ink)',
                               textDecoration: isCompleted ? 'line-through' : 'none',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
@@ -576,13 +538,13 @@ export const Dashboard: React.FC = () => {
                           >
                             {task.title}
                           </div>
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-sans)', marginTop: '2px' }}>
+                          <div style={{ fontSize: '11.5px', color: 'var(--design-ink-muted)', marginTop: '2px' }}>
                             {task.subject}
                           </div>
                         </div>
                       </div>
 
-                      <span className={`badge badge-priority-${task.priority}`} style={{ flexShrink: 0 }}>
+                      <span className={`badge badge-priority-${task.priority}`}>
                         {task.priority}
                       </span>
                     </div>
@@ -592,21 +554,10 @@ export const Dashboard: React.FC = () => {
             )}
           </div>
 
-          {/* Action button at bottom to match left card height */}
           <button
             onClick={() => navigate('/tasks')}
             className="btn btn-outline"
-            style={{
-              width: '100%',
-              padding: '11px',
-              borderRadius: '8px',
-              fontSize: '13px',
-              fontWeight: 600,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-            }}
+            style={{ width: '100%', padding: '12px' }}
           >
             <span>Manage All Coursework Tasks</span>
             <ArrowRight size={13} />
@@ -614,11 +565,7 @@ export const Dashboard: React.FC = () => {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3: LOWER DASHBOARD ANALYTICS (Balanced Widths)
-          Left: Weekly Consistency Timeline Visualizer
-          Right: Subject Distribution Breakdown
-          ═══════════════════════════════════════════════════════════════ */}
+      {/* ── Lower Analytics Grid ── */}
       <section
         style={{
           display: 'grid',
@@ -628,19 +575,19 @@ export const Dashboard: React.FC = () => {
         }}
         className="analytics-grid"
       >
-        {/* ── Left: Weekly Consistency Timeline Visualizer ── */}
-        <div className="editorial-panel" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        {/* Left: Weekly Consistency */}
+        <div className="hairline-panel" style={{ display: 'flex', flexDirection: 'column', gap: '24px', padding: '28px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                <TrendingUp size={14} style={{ color: 'var(--text-muted)' }} />
-                <span className="text-meta">Weekly Study Rhythm</span>
+                <TrendingUp size={14} style={{ color: 'var(--design-accent)' }} />
+                <span className="text-meta">03 / Weekly Study Rhythm</span>
               </div>
               <h3 className="title-section">Consistency &amp; Output</h3>
             </div>
 
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums', fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)' }}>
+              <div className="font-mono" style={{ fontSize: '20px', fontWeight: 500, color: 'var(--design-ink)' }}>
                 {Math.floor(data.weeklyFocus.reduce((acc, d) => acc + d.minutes, 0) / 60)}h{' '}
                 {data.weeklyFocus.reduce((acc, d) => acc + d.minutes, 0) % 60}m
               </div>
@@ -648,15 +595,14 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Distinct Custom Timeline Visualizer */}
           <div
             style={{
               display: 'flex',
               alignItems: 'flex-end',
               justifyContent: 'space-between',
-              height: '180px',
+              height: '184px',
               paddingTop: '20px',
-              borderBottom: '1px solid var(--border)',
+              borderBottom: '1px solid var(--design-border)',
               gap: '8px',
             }}
           >
@@ -679,40 +625,40 @@ export const Dashboard: React.FC = () => {
                   title={`${stat.day}: ${stat.minutes} minutes`}
                 >
                   <span
+                    className="font-mono"
                     style={{
-                      fontFamily: 'var(--font-digits)',
-                      fontVariantNumeric: 'tabular-nums',
                       fontSize: '11px',
-                      fontWeight: 600,
-                      color: stat.minutes > 0 ? 'var(--text-muted)' : 'transparent',
+                      fontWeight: 500,
+                      color: stat.minutes > 0 ? 'var(--design-ink-muted)' : 'transparent',
                     }}
                   >
                     {stat.minutes > 0 ? `${stat.minutes}m` : '0'}
                   </span>
 
-                  {/* Vertical bar pill with high contrast */}
                   <div
                     style={{
                       width: '100%',
-                      maxWidth: '38px',
+                      maxWidth: '34px',
                       height: `${heightPct}%`,
-                      borderRadius: '4px',
+                      borderRadius: 'var(--design-control-radius)',
                       backgroundColor: isToday
-                        ? (stat.minutes > 0 ? 'var(--accent)' : 'var(--border-strong)')
+                        ? stat.minutes > 0
+                          ? 'var(--design-accent)'
+                          : 'var(--design-surface-alt)'
                         : stat.minutes > 0
-                        ? 'var(--surface-raised)'
-                        : 'var(--bg-subtle)',
-                      border: isToday ? '1px solid var(--accent)' : '1px solid var(--border)',
-                      transition: 'height 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                          ? 'var(--design-ink)'
+                          : 'var(--design-surface-alt)',
+                      border: '1px solid var(--design-border)',
+                      transition: 'height var(--design-duration) var(--design-ease)',
                     }}
                   />
 
                   <span
+                    className="font-mono"
                     style={{
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: '11px',
-                      fontWeight: isToday ? 700 : 500,
-                      color: isToday ? 'var(--text-primary)' : 'var(--text-muted)',
+                      fontSize: '10.5px',
+                      fontWeight: isToday ? 700 : 400,
+                      color: isToday ? 'var(--design-accent)' : 'var(--design-ink-muted)',
                       paddingBottom: '8px',
                     }}
                   >
@@ -723,51 +669,61 @@ export const Dashboard: React.FC = () => {
             })}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
-            <span>Target daily benchmark: {formatGoal(goalMinutes)}</span>
-            <Link to="/insights" style={{ textDecoration: 'underline', color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: '11px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12.5px', color: 'var(--design-ink-muted)' }}>
+            <span>Target benchmark: {formatGoal(goalMinutes)}</span>
+            <Link
+              to="/insights"
+              className="font-mono"
+              style={{
+                textDecoration: 'underline',
+                textUnderlineOffset: '3px',
+                color: 'var(--design-accent)',
+                fontWeight: 500,
+                fontSize: '11px',
+              }}
+            >
               DETAILED AUDIT →
             </Link>
           </div>
         </div>
 
-        {/* ── Right: Subject Distribution Matrix ── */}
-        <div className="editorial-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        {/* Right: Subject Distribution */}
+        <div className="hairline-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px', padding: '28px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <BookOpen size={14} style={{ color: 'var(--text-muted)' }} />
-              <span className="text-meta">Curriculum Distribution</span>
+              <BookOpen size={14} style={{ color: 'var(--design-accent)' }} />
+              <span className="text-meta">04 / Curriculum Distribution</span>
             </div>
             <h3 className="title-section">Subject Allocation</h3>
           </div>
 
-          {(!data.subjectAnalytics || data.subjectAnalytics.length === 0) ? (
-            <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
+          {!data.subjectAnalytics || data.subjectAnalytics.length === 0 ? (
+            <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--design-ink-muted)', fontSize: '13px' }}>
               No subject logs recorded yet.
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {data.subjectAnalytics.map((stat) => {
-                const subColor = stat.color || '#94a3b8';
+                const subColor = stat.color || 'var(--design-accent)';
                 return (
                   <div key={stat.subjectId || stat.subjectName} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '13px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: subColor }} />
-                        <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{stat.subjectName}</span>
+                        <span style={{ fontWeight: 500, color: 'var(--design-ink)' }}>{stat.subjectName}</span>
                       </div>
-                      <div style={{ fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                      <div className="font-mono" style={{ fontSize: '12px', color: 'var(--design-ink-muted)' }}>
                         {Math.floor(stat.focusSeconds / 3600)}h {Math.floor((stat.focusSeconds % 3600) / 60)}m ·{' '}
-                        <strong style={{ color: 'var(--text-primary)' }}>{stat.focusPercentage}%</strong>
+                        <strong style={{ color: 'var(--design-ink)' }}>{stat.focusPercentage}%</strong>
                       </div>
                     </div>
 
                     <div
                       style={{
                         width: '100%',
-                        height: '4px',
-                        backgroundColor: 'var(--bg-subtle)',
-                        borderRadius: '9999px',
+                        height: '6px',
+                        backgroundColor: 'var(--design-surface-alt)',
+                        borderRadius: 'var(--design-control-radius)',
                         overflow: 'hidden',
                       }}
                     >
@@ -776,7 +732,7 @@ export const Dashboard: React.FC = () => {
                           height: '100%',
                           width: `${Math.min(100, stat.focusPercentage)}%`,
                           backgroundColor: subColor,
-                          borderRadius: '9999px',
+                          borderRadius: 'var(--design-control-radius)',
                         }}
                       />
                     </div>
@@ -786,17 +742,17 @@ export const Dashboard: React.FC = () => {
             </div>
           )}
 
-          <div style={{ marginTop: 'auto', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
+          <div style={{ marginTop: 'auto', paddingTop: '16px', borderTop: '1px solid var(--design-border)' }}>
             <Link
               to="/subjects"
+              className="font-mono"
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                color: 'var(--text-secondary)',
-                fontSize: '12px',
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 600,
+                color: 'var(--design-ink-muted)',
+                fontSize: '11.5px',
+                fontWeight: 500,
               }}
             >
               <span>MANAGE SUBJECT COLORS &amp; TOPICS</span>
@@ -806,22 +762,20 @@ export const Dashboard: React.FC = () => {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          SECTION 3: RECENT FOCUS SESSIONS CHRONOLOGICAL STREAM
-          ═══════════════════════════════════════════════════════════════ */}
-      <section className="editorial-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* ── Recent Focus Sessions Chronological Stream ── */}
+      <section className="hairline-panel" style={{ display: 'flex', flexDirection: 'column', gap: '18px', padding: '28px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <span className="text-meta">Audit Record</span>
-            <h3 className="title-section" style={{ marginTop: '2px' }}>Recent Focus Sessions</h3>
+            <span className="text-meta">05 / Audit Record</span>
+            <h3 className="title-section" style={{ marginTop: '4px' }}>Recent Focus Sessions</h3>
           </div>
           <Link
             to="/history"
+            className="font-mono"
             style={{
-              fontSize: '12px',
-              fontFamily: 'var(--font-sans)',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
+              fontSize: '11.5px',
+              fontWeight: 500,
+              color: 'var(--design-accent)',
               textDecoration: 'underline',
               textUnderlineOffset: '3px',
             }}
@@ -831,11 +785,11 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {data.recentSessions.length === 0 ? (
-          <div style={{ padding: '36px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
+          <div style={{ padding: '36px 0', textAlign: 'center', color: 'var(--design-ink-muted)', fontSize: '13.5px' }}>
             No focus intervals logged today yet. Launch the Focus Studio to record your first session.
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--design-border)' }}>
             {data.recentSessions.slice(0, 4).map((sess) => {
               const durationMins = Math.floor(sess.duration / 60);
               const durationSecs = sess.duration % 60;
@@ -857,8 +811,9 @@ export const Dashboard: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '14px 0',
-                    borderBottom: '1px solid var(--border)',
-                    fontSize: '13px',
+                    borderBottom: '1px solid var(--design-border)',
+                    fontSize: '13.5px',
+                    gap: '12px',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -867,39 +822,32 @@ export const Dashboard: React.FC = () => {
                         width: '8px',
                         height: '8px',
                         borderRadius: '50%',
-                        backgroundColor: 'var(--accent-olive)',
+                        backgroundColor: 'var(--design-accent)',
                       }}
                     />
                     <div>
-                      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{sess.subject}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-digits)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
-                        {startDate} at {startTime}
+                      <div style={{ fontWeight: 500, color: 'var(--design-ink)' }}>{sess.subject}</div>
+                      <div className="font-mono" style={{ fontSize: '11px', color: 'var(--design-ink-muted)', marginTop: '2px' }}>
+                        {startDate} · {startTime}
                       </div>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-digits)',
-                        fontVariantNumeric: 'tabular-nums',
-                        fontWeight: 600,
-                        color: 'var(--text-primary)',
-                      }}
-                    >
+                    <span className="font-mono" style={{ fontWeight: 500, color: 'var(--design-ink)' }}>
                       {formattedDuration}
                     </span>
                     <button
                       onClick={() => handleDeleteSession(sess.id)}
+                      className="font-mono"
                       style={{
-                        color: 'var(--text-muted)',
+                        color: 'var(--design-ink-muted)',
                         fontSize: '11px',
-                        fontFamily: 'var(--font-sans)',
-                        fontWeight: 600,
-                        padding: '4px',
+                        padding: '4px 8px',
+                        borderRadius: 'var(--design-control-radius)',
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent-coral)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                      onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--design-accent)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--design-ink-muted)')}
                       title="Delete record"
                     >
                       DELETE
@@ -912,7 +860,6 @@ export const Dashboard: React.FC = () => {
         )}
       </section>
 
-      {/* Goal Modal */}
       <DailyGoalModal
         isOpen={isGoalModalOpen}
         currentGoalMinutes={data.dailyFocusGoalMinutes || 120}
@@ -920,7 +867,6 @@ export const Dashboard: React.FC = () => {
         onSave={handleSaveGoal}
       />
 
-      {/* Responsive layout rules */}
       <style>{`
         @media (max-width: 960px) {
           .dashboard-header {
@@ -928,10 +874,7 @@ export const Dashboard: React.FC = () => {
             align-items: flex-start !important;
             gap: 16px !important;
           }
-          .main-dashboard-grid {
-            grid-template-columns: 1fr !important;
-            gap: 20px !important;
-          }
+          .main-dashboard-grid,
           .analytics-grid {
             grid-template-columns: 1fr !important;
             gap: 20px !important;

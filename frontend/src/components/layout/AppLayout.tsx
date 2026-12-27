@@ -3,6 +3,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { MiniFocusTimer } from '../focus/MiniFocusTimer';
+import { VeyroBrandMark } from '../common/AcousticLens';
 import {
   LayoutDashboard,
   CheckSquare,
@@ -45,7 +46,6 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     });
   };
 
-  // Close mobile drawer on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
@@ -56,20 +56,19 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   };
 
   const navItems = [
-    { to: '/dashboard', label: 'Dashboard',   icon: LayoutDashboard },
-    { to: '/tasks',     label: 'Tasks',       icon: CheckSquare },
-    { to: '/subjects',  label: 'Subjects',    icon: BookOpen },
-    { to: '/focus',     label: 'Focus Timer', icon: Timer },
-    { to: '/calendar',  label: 'Calendar',    icon: CalendarDays },
-    { to: '/insights',  label: 'Insights',    icon: ChartNoAxesCombined },
-    { to: '/history',   label: 'History',     icon: History },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/tasks', label: 'Tasks', icon: CheckSquare },
+    { to: '/subjects', label: 'Subjects', icon: BookOpen },
+    { to: '/focus', label: 'Focus Timer', icon: Timer },
+    { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+    { to: '/insights', label: 'Insights', icon: ChartNoAxesCombined },
+    { to: '/history', label: 'History', icon: History },
   ];
 
-  // Cycling theme handler for collapsed mode
   const cycleTheme = () => {
-    if (theme === 'dark') setTheme('light');
-    else if (theme === 'light') setTheme('system');
-    else setTheme('dark');
+    if (theme === 'light') setTheme('dark');
+    else if (theme === 'dark') setTheme('system');
+    else setTheme('light');
   };
 
   const currentThemeIcon = () => {
@@ -84,57 +83,46 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', backgroundColor: 'var(--bg)', color: 'var(--text-primary)' }}>
-      {/* ═══════════════════════════════════════════════════════════════
-          MOBILE TOP BAR (Visible only on screens <= 860px)
-          ═══════════════════════════════════════════════════════════════ */}
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        backgroundColor: 'var(--design-canvas)',
+        color: 'var(--design-ink)',
+      }}
+    >
+      {/* ── Mobile Header (<= 860px) ── */}
       <div className="mobile-header">
         <NavLink
           to="/dashboard"
-          style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}
         >
-          <div
-            style={{
-              width: '26px',
-              height: '26px',
-              borderRadius: '6px',
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-inverse)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '12px',
-              fontWeight: 800,
-            }}
-          >
-            ✦
-          </div>
+          <VeyroBrandMark size={20} variant="star" />
           <span
             style={{
-              fontFamily: 'var(--font-sans)',
-              fontWeight: 800,
-              fontSize: '14px',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: 'var(--text-primary)',
+              fontFamily: 'var(--design-font-display)',
+              fontSize: '22px',
+              lineHeight: 1,
+              letterSpacing: 'var(--design-display-tracking)',
+              color: 'var(--design-ink)',
             }}
           >
-            VEYRO
+            Veyro
           </span>
         </NavLink>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <button
+            type="button"
             onClick={cycleTheme}
             aria-label="Cycle theme"
-            className="theme-cycle-btn"
             style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: 'var(--radius-btn)',
-              border: '1px solid var(--border)',
-              backgroundColor: 'var(--surface)',
-              color: 'var(--text-primary)',
+              width: '34px',
+              height: '34px',
+              borderRadius: 'var(--design-control-radius)',
+              border: '1px solid var(--design-border)',
+              backgroundColor: 'var(--design-surface)',
+              color: 'var(--design-ink)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -144,15 +132,16 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           </button>
 
           <button
+            type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle navigation drawer"
             style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: 'var(--radius-btn)',
-              border: '1px solid var(--border)',
-              backgroundColor: 'var(--surface)',
-              color: 'var(--text-primary)',
+              width: '36px',
+              height: '36px',
+              borderRadius: 'var(--design-control-radius)',
+              border: '1px solid var(--design-border)',
+              backgroundColor: 'var(--design-surface)',
+              color: 'var(--design-ink)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -163,9 +152,6 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          MOBILE BACKDROP OVERLAY
-          ═══════════════════════════════════════════════════════════════ */}
       {mobileOpen && (
         <div
           className="mobile-backdrop"
@@ -174,73 +160,52 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         />
       )}
 
-      {/* ═══════════════════════════════════════════════════════════════
-          PERSISTENT VERTICAL SIDEBAR
-          ═══════════════════════════════════════════════════════════════ */}
+      {/* ── Persistent Sidebar ── */}
       <aside
         className={`app-sidebar ${collapsed ? 'is-collapsed' : 'is-expanded'} ${mobileOpen ? 'is-mobile-open' : ''}`}
         aria-label="Primary navigation"
       >
-        {/* ── Top: Logo & Collapse Button ── */}
+        {/* Top Identity */}
         <div
           style={{
-            height: '64px',
-            padding: collapsed ? '0 12px' : '0 16px 0 20px',
+            height: '68px',
+            padding: collapsed ? '0 12px' : '0 18px 0 22px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: collapsed ? 'center' : 'space-between',
-            borderBottom: '1px solid var(--border-subtle)',
+            borderBottom: '1px solid var(--design-border)',
             flexShrink: 0,
           }}
         >
           <NavLink
             to="/dashboard"
-            title="Veyro Dashboard"
+            title="Veyro Studio"
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
               textDecoration: 'none',
               overflow: 'hidden',
+              color: 'var(--design-ink)',
             }}
           >
-            <div
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--accent)',
-                color: 'var(--accent-inverse)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'var(--font-sans)',
-                fontSize: '13px',
-                fontWeight: 800,
-                boxShadow: 'var(--shadow-sm)',
-                flexShrink: 0,
-              }}
-            >
-              ✦
-            </div>
+            <VeyroBrandMark size={20} variant="star" />
             {!collapsed && (
               <span
                 style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontWeight: 800,
-                  fontSize: '14px',
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  color: 'var(--text-primary)',
+                  fontFamily: 'var(--design-font-display)',
+                  fontSize: '24px',
+                  lineHeight: 1,
+                  letterSpacing: 'var(--design-display-tracking)',
+                  color: 'var(--design-ink)',
                   whiteSpace: 'nowrap',
                 }}
               >
-                VEYRO
+                Veyro
               </span>
             )}
           </NavLink>
 
-          {/* Desktop collapse toggle button */}
           <button
             type="button"
             onClick={toggleCollapsed}
@@ -248,23 +213,22 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: 'var(--radius-btn)',
+              width: '30px',
+              height: '30px',
+              borderRadius: 'var(--design-control-radius)',
               display: collapsed ? 'none' : 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--text-muted)',
+              color: 'var(--design-ink-muted)',
               border: '1px solid transparent',
-              transition: 'var(--transition-fast)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--text-primary)';
-              e.currentTarget.style.backgroundColor = 'var(--surface-hover)';
-              e.currentTarget.style.borderColor = 'var(--border)';
+              e.currentTarget.style.color = 'var(--design-ink)';
+              e.currentTarget.style.backgroundColor = 'var(--design-surface-alt)';
+              e.currentTarget.style.borderColor = 'var(--design-border)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--text-muted)';
+              e.currentTarget.style.color = 'var(--design-ink-muted)';
               e.currentTarget.style.backgroundColor = 'transparent';
               e.currentTarget.style.borderColor = 'transparent';
             }}
@@ -273,15 +237,14 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           </button>
         </div>
 
-        {/* When collapsed on desktop: small expand button row below logo */}
         {collapsed && (
           <div
             className="sidebar-expand-row"
             style={{
-              padding: '8px 0',
+              padding: '10px 0',
               display: 'flex',
               justifyContent: 'center',
-              borderBottom: '1px solid var(--border-subtle)',
+              borderBottom: '1px solid var(--design-border)',
             }}
           >
             <button
@@ -290,21 +253,20 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               title="Expand sidebar"
               aria-label="Expand sidebar"
               style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: 'var(--radius-btn)',
+                width: '34px',
+                height: '34px',
+                borderRadius: 'var(--design-control-radius)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--text-muted)',
-                backgroundColor: 'transparent',
+                color: 'var(--design-ink-muted)',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.color = 'var(--text-primary)';
-                e.currentTarget.style.backgroundColor = 'var(--surface-hover)';
+                e.currentTarget.style.color = 'var(--design-ink)';
+                e.currentTarget.style.backgroundColor = 'var(--design-surface-alt)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'var(--text-muted)';
+                e.currentTarget.style.color = 'var(--design-ink-muted)';
                 e.currentTarget.style.backgroundColor = 'transparent';
               }}
             >
@@ -313,14 +275,14 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           </div>
         )}
 
-        {/* ── Middle: Navigation Links ── */}
+        {/* Nav Links */}
         <nav
           style={{
             flex: 1,
-            padding: collapsed ? '14px 8px' : '14px 10px',
+            padding: collapsed ? '16px 10px' : '18px 14px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '4px',
+            gap: '6px',
             overflowY: 'auto',
           }}
         >
@@ -334,69 +296,44 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 to={item.to}
                 title={collapsed ? item.label : undefined}
                 style={{
-                  position: 'relative',
                   display: 'flex',
                   alignItems: 'center',
                   gap: collapsed ? '0' : '12px',
                   justifyContent: collapsed ? 'center' : 'flex-start',
-                  padding: collapsed ? '9px 0' : '9px 12px',
-                  borderRadius: 'var(--radius-btn)',
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: '13px',
-                  fontWeight: isActive ? 600 : 500,
-                  color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
-                  backgroundColor: isActive ? 'var(--surface-hover)' : 'transparent',
-                  border: isActive ? '1px solid var(--border)' : '1px solid transparent',
+                  padding: collapsed ? '10px 0' : '10px 16px',
+                  borderRadius: 'var(--design-control-radius)',
+                  fontFamily: 'var(--design-font-sans)',
+                  fontSize: '13.5px',
+                  fontWeight: 500,
+                  color: isActive ? 'var(--design-accent-ink)' : 'var(--design-ink-muted)',
+                  backgroundColor: isActive ? 'var(--design-accent)' : 'transparent',
+                  border: isActive ? '1px solid var(--design-accent)' : '1px solid transparent',
                   textDecoration: 'none',
-                  transition: 'all 0.15s ease',
-                  overflow: 'hidden',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  transition: 'all var(--design-duration) var(--design-ease)',
                 }}
                 onMouseEnter={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.color = 'var(--text-primary)';
-                    e.currentTarget.style.backgroundColor = 'var(--surface-hover)';
+                    e.currentTarget.style.color = 'var(--design-ink)';
+                    e.currentTarget.style.backgroundColor = 'var(--design-surface-alt)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.color = 'var(--text-muted)';
+                    e.currentTarget.style.color = 'var(--design-ink-muted)';
                     e.currentTarget.style.backgroundColor = 'transparent';
                   }
                 }}
               >
-                {/* Subtle active left marker (not a large colorful pill) */}
-                {isActive && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      left: '0px',
-                      top: '7px',
-                      bottom: '7px',
-                      width: '3px',
-                      borderRadius: '0 2px 2px 0',
-                      backgroundColor: 'var(--accent)',
-                    }}
-                  />
-                )}
-
                 <Icon
-                  size={17}
-                  strokeWidth={isActive ? 2.1 : 1.75}
-                  style={{
-                    color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
-                    flexShrink: 0,
-                  }}
+                  size={16}
+                  strokeWidth={isActive ? 2 : 1.75}
+                  style={{ flexShrink: 0 }}
                 />
 
                 {!collapsed && (
-                  <span
-                    style={{
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      letterSpacing: '-0.01em',
-                    }}
-                  >
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {item.label}
                   </span>
                 )}
@@ -405,98 +342,62 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           })}
         </nav>
 
-        {/* ── Bottom Section: Theme Switcher & User Profile ── */}
+        {/* Bottom Controls */}
         <div
           style={{
-            padding: collapsed ? '12px 8px' : '14px 12px',
-            borderTop: '1px solid var(--border-subtle)',
+            padding: collapsed ? '12px 10px' : '14px 14px',
+            borderTop: '1px solid var(--design-border)',
             display: 'flex',
             flexDirection: 'column',
             gap: '10px',
             flexShrink: 0,
-            backgroundColor: 'var(--surface)',
+            backgroundColor: 'var(--design-surface)',
           }}
         >
-          {/* Theme Selector */}
           {!collapsed ? (
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '3px',
-                borderRadius: 'var(--radius-btn)',
-                backgroundColor: 'var(--bg-subtle)',
-                border: '1px solid var(--border)',
+                padding: '4px',
+                borderRadius: 'var(--design-control-radius)',
+                backgroundColor: 'var(--design-surface-alt)',
+                border: '1px solid var(--design-border)',
               }}
               title={`Current theme: ${theme} (${resolvedTheme})`}
             >
-              <button
-                type="button"
-                onClick={() => setTheme('light')}
-                aria-label="Light mode"
-                style={{
-                  flex: 1,
-                  height: '26px',
-                  borderRadius: 'calc(var(--radius-btn) - 3px)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: theme === 'light' ? 'var(--text-primary)' : 'var(--text-muted)',
-                  backgroundColor: theme === 'light' ? 'var(--surface)' : 'transparent',
-                  boxShadow: theme === 'light' ? 'var(--shadow-sm)' : 'none',
-                }}
-              >
-                <Sun size={12} strokeWidth={2} />
-                <span>Light</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme('system')}
-                aria-label="System theme"
-                style={{
-                  flex: 1,
-                  height: '26px',
-                  borderRadius: 'calc(var(--radius-btn) - 3px)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: theme === 'system' ? 'var(--text-primary)' : 'var(--text-muted)',
-                  backgroundColor: theme === 'system' ? 'var(--surface)' : 'transparent',
-                  boxShadow: theme === 'system' ? 'var(--shadow-sm)' : 'none',
-                }}
-              >
-                <Monitor size={12} strokeWidth={2} />
-                <span>Auto</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme('dark')}
-                aria-label="Dark mode"
-                style={{
-                  flex: 1,
-                  height: '26px',
-                  borderRadius: 'calc(var(--radius-btn) - 3px)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: theme === 'dark' ? 'var(--text-primary)' : 'var(--text-muted)',
-                  backgroundColor: theme === 'dark' ? 'var(--surface)' : 'transparent',
-                  boxShadow: theme === 'dark' ? 'var(--shadow-sm)' : 'none',
-                }}
-              >
-                <Moon size={12} strokeWidth={2} />
-                <span>Dark</span>
-              </button>
+              {(['light', 'system', 'dark'] as const).map((opt) => {
+                const active = theme === opt;
+                const IconComp = opt === 'light' ? Sun : opt === 'system' ? Monitor : Moon;
+                const label = opt === 'light' ? 'Bone' : opt === 'system' ? 'Auto' : 'Clay';
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setTheme(opt)}
+                    aria-label={`${label} theme`}
+                    style={{
+                      flex: 1,
+                      height: '28px',
+                      borderRadius: 'var(--design-control-radius)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px',
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      color: active ? 'var(--design-accent-ink)' : 'var(--design-ink-muted)',
+                      backgroundColor: active ? 'var(--design-accent)' : 'transparent',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <IconComp size={12} strokeWidth={2} />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
             </div>
           ) : (
             <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -506,12 +407,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 title={`Theme: ${theme} (Click to change)`}
                 aria-label="Cycle theme"
                 style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: 'var(--radius-btn)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  border: '1px solid var(--border)',
-                  color: 'var(--text-primary)',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: 'var(--design-control-radius)',
+                  backgroundColor: 'var(--design-surface-alt)',
+                  border: '1px solid var(--design-border)',
+                  color: 'var(--design-ink)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -522,35 +423,29 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             </div>
           )}
 
-          {/* User Profile Card / Sign Out */}
+          {/* User Chip */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: collapsed ? 'center' : 'space-between',
-              padding: collapsed ? '6px 0' : '6px 8px',
-              borderRadius: 'var(--radius-btn)',
-              backgroundColor: 'var(--bg-subtle)',
-              border: '1px solid var(--border)',
+              padding: collapsed ? '6px 0' : '6px 10px',
+              borderRadius: 'var(--design-control-radius)',
+              backgroundColor: 'var(--design-canvas)',
+              border: '1px solid var(--design-border)',
             }}
           >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                overflow: 'hidden',
-              }}
-            >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '9px', overflow: 'hidden' }}>
               <div
                 style={{
-                  width: '26px',
-                  height: '26px',
-                  borderRadius: '6px',
-                  backgroundColor: 'var(--accent-olive)',
-                  color: '#FFFFFF',
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--design-ink)',
+                  color: 'var(--design-surface)',
+                  fontFamily: 'var(--design-font-mono)',
                   fontSize: '11px',
-                  fontWeight: 700,
+                  fontWeight: 500,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -564,9 +459,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                   <span
                     style={{
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      color: 'var(--text-primary)',
+                      fontSize: '12.5px',
+                      fontWeight: 500,
+                      color: 'var(--design-ink)',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -576,8 +471,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                   </span>
                   <span
                     style={{
-                      fontSize: '10px',
-                      color: 'var(--text-muted)',
+                      fontSize: '10.5px',
+                      fontFamily: 'var(--design-font-mono)',
+                      color: 'var(--design-ink-muted)',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -589,38 +485,36 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               )}
             </div>
 
-            {!collapsed ? (
+            {!collapsed && (
               <button
                 type="button"
                 onClick={handleLogout}
                 title="Sign Out"
                 aria-label="Sign Out"
                 style={{
-                  width: '26px',
-                  height: '26px',
-                  borderRadius: 'var(--radius-sm)',
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: 'var(--design-control-radius)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: 'var(--text-muted)',
-                  border: 'none',
-                  backgroundColor: 'transparent',
+                  color: 'var(--design-ink-muted)',
+                  flexShrink: 0,
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--accent-coral)';
-                  e.currentTarget.style.backgroundColor = 'var(--surface-hover)';
+                  e.currentTarget.style.color = 'var(--design-accent)';
+                  e.currentTarget.style.backgroundColor = 'var(--design-surface-alt)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--text-muted)';
+                  e.currentTarget.style.color = 'var(--design-ink-muted)';
                   e.currentTarget.style.backgroundColor = 'transparent';
                 }}
               >
-                <LogOut size={13} strokeWidth={1.8} />
+                <LogOut size={14} strokeWidth={1.8} />
               </button>
-            ) : null}
+            )}
           </div>
 
-          {/* When collapsed: explicit small logout button below avatar */}
           {collapsed && (
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <button
@@ -629,21 +523,20 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 title="Sign Out"
                 aria-label="Sign Out"
                 style={{
-                  width: '34px',
-                  height: '28px',
-                  borderRadius: 'var(--radius-btn)',
+                  width: '36px',
+                  height: '30px',
+                  borderRadius: 'var(--design-control-radius)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: 'var(--text-muted)',
-                  backgroundColor: 'transparent',
+                  color: 'var(--design-ink-muted)',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--accent-coral)';
-                  e.currentTarget.style.backgroundColor = 'var(--surface-hover)';
+                  e.currentTarget.style.color = 'var(--design-accent)';
+                  e.currentTarget.style.backgroundColor = 'var(--design-surface-alt)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--text-muted)';
+                  e.currentTarget.style.color = 'var(--design-ink-muted)';
                   e.currentTarget.style.backgroundColor = 'transparent';
                 }}
               >
@@ -654,75 +547,59 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         </div>
       </aside>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          MAIN APPLICATION CANVAS (Non-overlapping with Sidebar)
-          ═══════════════════════════════════════════════════════════════ */}
-      <div
-        className={`app-main-wrapper ${collapsed ? 'sidebar-collapsed' : 'sidebar-expanded'}`}
-      >
+      {/* ── Main Responsive Content Area (Full-Bleed Edge-to-Edge Inside Container) ── */}
+      <div className={`app-main-wrapper ${collapsed ? 'sidebar-collapsed' : 'sidebar-expanded'}`}>
         <main
           style={{
-            maxWidth: '1440px',
             width: '100%',
-            margin: '0 auto',
-            padding: '36px 36px 84px',
+            padding: 'clamp(24px, 3vw, 44px) clamp(20px, 3.5vw, 48px) 84px',
           }}
         >
           {children}
         </main>
       </div>
 
-      {/* Persistent Mini Focus Timer Pill */}
       <MiniFocusTimer />
 
-      {/* ═══════════════════════════════════════════════════════════════
-          RESPONSIVE & SIDEBAR STYLES
-          ═══════════════════════════════════════════════════════════════ */}
       <style>{`
-        /* Sidebar styling */
         .app-sidebar {
           position: fixed;
           top: 0;
           left: 0;
           bottom: 0;
           z-index: 100;
-          background-color: var(--surface);
-          border-right: 1px solid var(--border);
+          background-color: var(--design-surface);
+          border-right: 1px solid var(--design-border);
           display: flex;
           flex-direction: column;
-          transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: width var(--design-duration) var(--design-ease), transform var(--design-duration) var(--design-ease);
         }
 
         .app-sidebar.is-expanded {
-          width: 240px;
+          width: 244px;
         }
 
         .app-sidebar.is-collapsed {
-          width: 68px;
+          width: 72px;
         }
 
-        /* Main content wrapper margins to avoid overlap */
         .app-main-wrapper {
           flex: 1;
           display: flex;
           flex-direction: column;
           min-width: 0;
-          transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: margin-left var(--design-duration) var(--design-ease);
         }
 
         .app-main-wrapper.sidebar-expanded {
-          margin-left: 240px;
+          margin-left: 244px;
         }
 
         .app-main-wrapper.sidebar-collapsed {
-          margin-left: 68px;
+          margin-left: 72px;
         }
 
-        /* Mobile header and drawer behaviors */
-        .mobile-header {
-          display: none;
-        }
-
+        .mobile-header,
         .mobile-backdrop {
           display: none;
         }
@@ -733,32 +610,27 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             top: 0;
             left: 0;
             right: 0;
-            height: 56px;
-            background-color: var(--surface-overlay);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
+            height: 60px;
+            background-color: var(--design-surface);
+            border-bottom: 1px solid var(--design-border);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 16px;
+            padding: 0 18px;
             z-index: 110;
           }
 
           .app-sidebar {
-            width: 260px !important;
+            width: 268px !important;
             transform: translateX(-100%);
             z-index: 200;
-            box-shadow: var(--shadow-lg);
           }
 
           .app-sidebar.is-mobile-open {
             transform: translateX(0);
           }
 
-          .sidebar-collapse-btn {
-            display: none !important;
-          }
-
+          .sidebar-collapse-btn,
           .sidebar-expand-row {
             display: none !important;
           }
@@ -767,7 +639,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             display: block;
             position: fixed;
             inset: 0;
-            background-color: rgba(0, 0, 0, 0.55);
+            background-color: rgba(30, 23, 19, 0.36);
             backdrop-filter: blur(3px);
             z-index: 150;
           }
@@ -775,11 +647,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           .app-main-wrapper.sidebar-expanded,
           .app-main-wrapper.sidebar-collapsed {
             margin-left: 0 !important;
-            padding-top: 56px;
+            padding-top: 60px;
           }
 
           .app-main-wrapper main {
-            padding: 24px 16px 64px !important;
+            padding: 24px 16px 76px !important;
           }
         }
       `}</style>

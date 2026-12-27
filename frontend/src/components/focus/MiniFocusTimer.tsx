@@ -65,15 +65,14 @@ export const MiniFocusTimer: React.FC = () => {
         display: 'flex',
         alignItems: 'center',
         gap: '12px',
-        backgroundColor: 'var(--surface-overlay)',
-        border: '1px solid var(--border-strong)',
-        borderRadius: '9999px',
-        padding: '7px 12px 7px 16px',
-        boxShadow: 'var(--shadow-lg)',
-        backdropFilter: 'blur(12px)',
+        backgroundColor: 'var(--design-card-bg)',
+        border: 'var(--design-card-border-width) solid var(--design-border-strong)',
+        borderRadius: 'var(--design-control-radius)',
+        padding: '8px 14px 8px 16px',
+        boxShadow: 'var(--design-card-shadow)',
         cursor: 'pointer',
         userSelect: 'none',
-        transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
+        transition: 'transform var(--design-duration) var(--design-ease), border-color var(--design-duration) var(--design-ease)',
       }}
     >
       {/* Status indicator & state label */}
@@ -83,20 +82,22 @@ export const MiniFocusTimer: React.FC = () => {
             width: '8px',
             height: '8px',
             borderRadius: '50%',
-            backgroundColor: isRunning ? 'var(--accent-olive)' : 'var(--accent-amber)',
-            boxShadow: isRunning ? '0 0 8px rgba(68, 89, 62, 0.65)' : 'none',
+            backgroundColor: isRunning ? 'var(--design-accent)' : 'var(--design-amber)',
+            boxShadow: 'none',
             flexShrink: 0,
-            transition: 'all 0.2s ease',
+            animation: isRunning ? 'pulseDot 1.6s ease-in-out infinite' : 'none',
           }}
         />
         <span
           className="mini-timer-label"
           style={{
-            fontSize: '11px',
-            fontWeight: 700,
-            letterSpacing: '0.04em',
+            fontFamily: 'var(--design-font-mono)',
+            fontSize: '10.5px',
+            fontWeight: 500,
+            letterSpacing: '0.06em',
             textTransform: 'uppercase',
-            color: isRunning ? 'var(--text-primary)' : 'var(--text-secondary)',
+            color: isRunning ? 'var(--design-ink)' : 'var(--design-ink-muted)',
+            whiteSpace: 'nowrap',
           }}
         >
           {isRunning ? 'Focusing' : 'Paused'}
@@ -187,16 +188,16 @@ export const MiniFocusTimer: React.FC = () => {
           style={{
             width: '30px',
             height: '30px',
-            borderRadius: '50%',
+            borderRadius: 'var(--design-control-radius)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: isRunning ? 'var(--surface-raised)' : 'var(--accent)',
-            color: isRunning ? 'var(--text-primary)' : 'var(--accent-inverse)',
-            border: isRunning ? '1px solid var(--border)' : 'none',
+            backgroundColor: isRunning ? 'var(--design-surface-alt)' : 'var(--design-accent)',
+            color: isRunning ? 'var(--design-ink)' : 'var(--design-accent-ink)',
+            border: isRunning ? '1px solid var(--design-border)' : 'none',
             cursor: 'pointer',
             flexShrink: 0,
-            transition: 'all 0.15s ease',
+            transition: 'all var(--design-duration) var(--design-ease)',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'scale(1.08)';

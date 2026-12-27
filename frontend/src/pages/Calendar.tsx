@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { calendarService } from '../services/calendarService';
 import { taskService } from '../services/taskService';
 import { CalendarGrid } from '../components/calendar/CalendarGrid';
+import { CalibratedLoader } from '../components/common/CalibratedLoader';
 import { DayActivityPanel } from '../components/calendar/DayActivityPanel';
 import type { CalendarDayActivity } from '../types/calendar';
 import type { ApiError } from '../types/auth';
@@ -10,7 +11,7 @@ import { Calendar as CalendarIcon, AlertCircle } from 'lucide-react';
 export const Calendar: React.FC = () => {
   const now = new Date();
   const [currentYear, setCurrentYear] = useState<number>(now.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState<number>(now.getMonth() + 1); // 1-12
+  const [currentMonth, setCurrentMonth] = useState<number>(now.getMonth() + 1);
 
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
@@ -99,54 +100,43 @@ export const Calendar: React.FC = () => {
   const selectedActivity = activities.find((a) => a.date === selectedDate);
 
   return (
-    <div className="page-enter" style={{ maxWidth: '1360px', margin: '0 auto' }}>
-      {/* ── Header ── */}
-      <div style={{ marginBottom: '36px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '10px' }}>
-          <CalendarIcon size={13} color="var(--text-3)" />
-          <span className="section-label">Academic Calendar</span>
+    <div className="page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+      <header style={{ paddingBottom: '20px', borderBottom: '1px solid var(--design-border)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+          <CalendarIcon size={13} color="var(--design-accent)" />
+          <span className="text-meta">05 / Academic Calendar</span>
         </div>
-        <h1 className="title-hero">Schedule &amp; Activity</h1>
-        <p style={{ color: 'var(--text-2)', fontSize: '14px', marginTop: '8px', lineHeight: 1.5 }}>
+        <h1 className="title-hero" style={{ margin: 0 }}>Schedule &amp; Activity</h1>
+        <p style={{ color: 'var(--design-ink-muted)', fontSize: '14px', marginTop: '8px', lineHeight: 1.55 }}>
           Explore your daily focus duration, task deadlines, and coursework consistency across the month.
         </p>
-      </div>
+      </header>
 
       {error && (
-        <div style={{ marginBottom: '24px' }}>
-          <div className="alert-banner alert-danger">
-            <AlertCircle size={16} />
-            <span>{error}</span>
-            <button
-              onClick={() => fetchCalendar(currentYear, currentMonth)}
-              style={{ marginLeft: 'auto', textDecoration: 'underline', background: 'none', color: 'inherit', fontWeight: 600 }}
-            >
-              Retry
-            </button>
-          </div>
+        <div className="alert-banner alert-danger">
+          <AlertCircle size={16} />
+          <span>{error}</span>
+          <button
+            onClick={() => fetchCalendar(currentYear, currentMonth)}
+            style={{ marginLeft: 'auto', textDecoration: 'underline', color: 'inherit', fontWeight: 500 }}
+          >
+            Retry
+          </button>
         </div>
       )}
 
       {loading ? (
-        <div style={{ padding: '60px 0', textAlign: 'center', color: 'var(--text-2)' }}>
-          <div style={{
-            width: '32px', height: '32px',
-            border: '2.5px solid var(--border)',
-            borderTopColor: 'var(--accent)',
-            borderRadius: '50%',
-            animation: 'spin 0.8s linear infinite',
-            margin: '0 auto 14px',
-          }} />
-          <p style={{ fontSize: '13px' }}>Loading monthly calendar data...</p>
-        </div>
+        <CalibratedLoader compact message="Loading monthly calendar data..." />
       ) : (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-          gap: '24px',
-          alignItems: 'start',
-        }}>
-          <div style={{ flex: '1 1 60%' }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+            gap: '24px',
+            alignItems: 'start',
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
             <CalendarGrid
               year={currentYear}
               month={currentMonth}
@@ -159,7 +149,7 @@ export const Calendar: React.FC = () => {
             />
           </div>
 
-          <div style={{ flex: '1 1 40%', minWidth: '300px' }}>
+          <div style={{ minWidth: 0 }}>
             <DayActivityPanel
               dateStr={selectedDate}
               activity={selectedActivity}
