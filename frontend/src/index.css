@@ -620,6 +620,279 @@ textarea.input-custom {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
+   SUN & MOON THEME SWITCH (Recessed Capsule · Interruptible Spring)
+   ═════════════════════════════════════════════════════════════════════════ */
+.sun-moon-switch {
+  --sm-p: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--design-control-radius);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Generous invisible tap zone on coarse touch devices without changing visual size */
+@media (pointer: coarse) {
+  .sun-moon-switch::after {
+    content: "";
+    position: absolute;
+    inset: -7px -5px;
+    border-radius: var(--design-control-radius);
+  }
+}
+
+.sun-moon-switch:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.sun-moon-switch:focus-visible {
+  outline: 2px solid var(--design-accent);
+  outline-offset: 3px;
+}
+
+.sun-moon-switch .sm-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--design-control-radius);
+  overflow: hidden;
+  border: 1px solid var(--design-border-strong);
+  isolation: isolate;
+}
+
+.sun-moon-switch .sm-sky-day,
+.sun-moon-switch .sm-sky-night {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* Warm Bone & Golden-Terracotta Daylight Horizon */
+.sun-moon-switch .sm-sky-day {
+  background:
+    radial-gradient(circle at 22% 50%, rgba(242, 178, 72, 0.56) 0%, rgba(226, 140, 56, 0.16) 44%, transparent 72%),
+    linear-gradient(125deg, #F0DDC0 0%, #E7D5BA 56%, #DEC7AA 100%);
+}
+
+/* Deep Warm Charcoal & Cool Moonlight Night Sky */
+.sun-moon-switch .sm-sky-night {
+  opacity: 0;
+  background:
+    radial-gradient(circle at 80% 50%, rgba(164, 188, 224, 0.28) 0%, rgba(72, 86, 118, 0.18) 46%, transparent 74%),
+    linear-gradient(135deg, #161318 0%, #1E1C26 55%, #282B3A 100%);
+}
+
+.sun-moon-switch .sm-clouds {
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 1;
+}
+
+.sun-moon-switch[data-size="compact"] .sm-clouds {
+  right: 0;
+  bottom: -2px;
+}
+
+.sun-moon-switch[data-size="compact"] .sm-clouds svg {
+  transform: scale(0.84);
+  transform-origin: bottom right;
+}
+
+.sun-moon-switch .sm-clouds-idle {
+  display: block;
+  animation: smCloudDrift 6.4s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.sun-moon-switch .sm-stars {
+  position: absolute;
+  left: 3px;
+  top: 2px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 1;
+}
+
+.sun-moon-switch[data-size="compact"] .sm-stars {
+  left: 0;
+  top: 0;
+}
+
+.sun-moon-switch[data-size="compact"] .sm-stars svg {
+  transform: scale(0.86);
+  transform-origin: top left;
+}
+
+.sun-moon-switch .sm-star-twinkle-a {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: smStarTwinkle 3.2s ease-in-out infinite;
+}
+
+.sun-moon-switch .sm-star-twinkle-b {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: smStarTwinkle 4.1s ease-in-out 0.9s infinite;
+}
+
+.sun-moon-switch .sm-star-twinkle-c {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: smStarTwinkle 2.7s ease-in-out 0.45s infinite;
+}
+
+.sun-moon-switch .sm-knob-carrier {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 2;
+}
+
+.sun-moon-switch .sm-rays {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.sun-moon-switch .sm-rays-idle {
+  display: block;
+  animation: smSunRaysSpin 24s linear infinite;
+  will-change: transform;
+}
+
+.sun-moon-switch .sm-moonlight {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(214, 227, 248, 0.46) 0%,
+    rgba(166, 188, 222, 0.2) 44%,
+    rgba(120, 146, 188, 0) 72%
+  );
+  will-change: transform, opacity;
+}
+
+.sun-moon-switch .sm-sphere {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(30, 23, 19, 0.26);
+}
+
+.sun-moon-switch .sm-sphere-sun,
+.sun-moon-switch .sm-sphere-moon {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.sun-moon-switch .sm-sphere-sun {
+  background: radial-gradient(
+    circle at 34% 30%,
+    #FFF7D6 0%,
+    #F6C969 36%,
+    #E28C38 74%,
+    #C25934 100%
+  );
+  box-shadow: inset -2px -2px 5px rgba(154, 62, 28, 0.35), inset 2px 2px 4px rgba(255, 250, 224, 0.65);
+}
+
+.sun-moon-switch .sm-sphere-moon {
+  opacity: 0;
+  overflow: hidden;
+  box-shadow: inset -2px -2px 5px rgba(72, 86, 114, 0.32), inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.85);
+}
+
+/* Tactile recessed edge lighting over the entire capsule */
+.sun-moon-switch .sm-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--design-control-radius);
+  pointer-events: none;
+  z-index: 3;
+  box-shadow:
+    inset 0 2px 5px rgba(20, 16, 13, 0.2),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme="dark"] .sun-moon-switch .sm-rim {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 1.5px rgba(246, 241, 233, 0.14);
+}
+
+/* Pause idle loops cleanly outside viewport, hidden tab, or inactive sky half */
+.sun-moon-switch[data-idle-active="false"] .sm-clouds-idle,
+.sun-moon-switch[data-idle-active="false"] .sm-rays-idle,
+.sun-moon-switch[data-idle-active="false"] .sm-star-twinkle-a,
+.sun-moon-switch[data-idle-active="false"] .sm-star-twinkle-b,
+.sun-moon-switch[data-idle-active="false"] .sm-star-twinkle-c,
+.sun-moon-switch[data-mode="dark"] .sm-clouds-idle,
+.sun-moon-switch[data-mode="dark"] .sm-rays-idle,
+.sun-moon-switch[data-mode="light"] .sm-star-twinkle-a,
+.sun-moon-switch[data-mode="light"] .sm-star-twinkle-b,
+.sun-moon-switch[data-mode="light"] .sm-star-twinkle-c {
+  animation-play-state: paused;
+}
+
+@keyframes smCloudDrift {
+  0% { transform: translateX(-2px); }
+  100% { transform: translateX(4.5px); }
+}
+
+@keyframes smSunRaysSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes smStarTwinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.36; transform: scale(0.76); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun-moon-switch .sm-clouds-idle,
+  .sun-moon-switch .sm-rays-idle,
+  .sun-moon-switch .sm-star-twinkle-a,
+  .sun-moon-switch .sm-star-twinkle-b,
+  .sun-moon-switch .sm-star-twinkle-c {
+    animation: none !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
    ANIMATIONS & REDUCED MOTION
    ═════════════════════════════════════════════════════════════════════════ */
 @keyframes spin {

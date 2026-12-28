@@ -9,6 +9,7 @@ import {
   INSTRUMENT_FIELDS,
   VeyroBrandMark,
 } from '../components/common/AcousticLens';
+import { SunMoonSwitch } from '../components/common/SunMoonSwitch';
 import {
   AlertCircle,
   ArrowRight,
@@ -16,8 +17,6 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
-  Moon,
-  Sun,
 } from 'lucide-react';
 
 export const Register: React.FC = () => {
@@ -32,7 +31,7 @@ export const Register: React.FC = () => {
 
   const nameInputRef = useRef<HTMLInputElement>(null);
   const { register } = useAuth();
-  const { resolvedTheme, toggleTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const navigate = useNavigate();
 
   const activeField = INSTRUMENT_FIELDS[fieldIndex];
@@ -121,15 +120,10 @@ export const Register: React.FC = () => {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="btn btn-outline"
-          style={{ padding: '8px', width: '36px', height: '36px' }}
-          aria-label={resolvedTheme === 'dark' ? 'Switch to Bone light theme' : 'Switch to Clay dark theme'}
-        >
-          {resolvedTheme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-        </button>
+        <SunMoonSwitch
+          mode={resolvedTheme}
+          onChange={(nextMode) => setTheme(nextMode)}
+        />
       </div>
 
       {/* ── Main Layout: Calibrated Lens + Registration Card ── */}

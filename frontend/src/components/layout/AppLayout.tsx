@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { MiniFocusTimer } from '../focus/MiniFocusTimer';
 import { VeyroBrandMark } from '../common/AcousticLens';
+import { SunMoonSwitch } from '../common/SunMoonSwitch';
 import {
   LayoutDashboard,
   CheckSquare,
@@ -111,25 +112,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           </span>
         </NavLink>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button
-            type="button"
-            onClick={cycleTheme}
-            aria-label="Cycle theme"
-            style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: 'var(--design-control-radius)',
-              border: '1px solid var(--design-border)',
-              backgroundColor: 'var(--design-surface)',
-              color: 'var(--design-ink)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {currentThemeIcon()}
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <SunMoonSwitch
+            size="compact"
+            mode={resolvedTheme}
+            onChange={(nextMode) => setTheme(nextMode)}
+          />
 
           <button
             type="button"
@@ -549,10 +537,16 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
       {/* ── Main Responsive Content Area (Full-Bleed Edge-to-Edge Inside Container) ── */}
       <div className={`app-main-wrapper ${collapsed ? 'sidebar-collapsed' : 'sidebar-expanded'}`}>
+        <div className="desktop-top-switch-bar">
+          <SunMoonSwitch
+            mode={resolvedTheme}
+            onChange={(nextMode) => setTheme(nextMode)}
+          />
+        </div>
         <main
           style={{
             width: '100%',
-            padding: 'clamp(24px, 3vw, 44px) clamp(20px, 3.5vw, 48px) 84px',
+            padding: 'clamp(10px, 1.4vw, 16px) clamp(20px, 3.5vw, 48px) 84px',
           }}
         >
           {children}
@@ -599,12 +593,22 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           margin-left: 72px;
         }
 
+        .desktop-top-switch-bar {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          padding: 18px clamp(20px, 3.5vw, 48px) 0;
+        }
+
         .mobile-header,
         .mobile-backdrop {
           display: none;
         }
 
         @media (max-width: 860px) {
+          .desktop-top-switch-bar {
+            display: none;
+          }
           .mobile-header {
             position: fixed;
             top: 0;

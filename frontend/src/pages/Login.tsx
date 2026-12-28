@@ -9,6 +9,7 @@ import {
   INSTRUMENT_FIELDS,
   VeyroBrandMark,
 } from '../components/common/AcousticLens';
+import { SunMoonSwitch } from '../components/common/SunMoonSwitch';
 import {
   AlertCircle,
   ArrowRight,
@@ -16,8 +17,6 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
-  Moon,
-  Sun,
 } from 'lucide-react';
 
 export const Login: React.FC = () => {
@@ -30,7 +29,7 @@ export const Login: React.FC = () => {
 
   const emailInputRef = useRef<HTMLInputElement>(null);
   const { login } = useAuth();
-  const { resolvedTheme, toggleTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -106,16 +105,10 @@ export const Login: React.FC = () => {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="btn btn-outline"
-          style={{ padding: '8px', width: '36px', height: '36px' }}
-          aria-label={resolvedTheme === 'dark' ? 'Switch to Bone light theme' : 'Switch to Clay dark theme'}
-          title={resolvedTheme === 'dark' ? 'Bone Light' : 'Obsidian Clay'}
-        >
-          {resolvedTheme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-        </button>
+        <SunMoonSwitch
+          mode={resolvedTheme}
+          onChange={(nextMode) => setTheme(nextMode)}
+        />
       </div>
 
       {/* ── Main Two-Column Composition: Calibrated Lens + Sign-In Card ── */}
